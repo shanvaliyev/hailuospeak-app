@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll ACR for the Hailuospeak deployment canary
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
