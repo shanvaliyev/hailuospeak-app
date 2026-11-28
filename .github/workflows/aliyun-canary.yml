@@ -94,10 +94,20 @@ jobs:
           id=$(jq -er '.InvokeId | select(test("^t-[a-z0-9]+$"))' <<<"$invocation")
           printf 'Command Assistant invocation: %s\n' "$id"
 
+          read_error=$(mktemp)
+          trap 'rm -f -- "$read_error"' EXIT
+          status=Pending
           for ((attempt = 0; attempt < 40; ++attempt)); do
             sleep 3
-            result=$(aliyun swas-open DescribeInvocationResult --region "$ACR_REGION" --RegionId "$ACR_REGION" \
-              --InstanceId "$SWAS_INSTANCE" --InvokeId "$id")
+            if ! result=$(aliyun swas-open DescribeInvocationResult --region "$ACR_REGION" --RegionId "$ACR_REGION" \
+              --InstanceId "$SWAS_INSTANCE" --InvokeId "$id" 2>"$read_error"); then
+              cat "$read_error" >&2
+              # Retry transport failures on the read, not API rejections or the invocation.
+              if grep -Eq 'ERROR: request to .* failed:|ErrorCode: SDK\.TimeoutError' "$read_error"; then
+                continue
+              fi
+              exit 1
+            fi
             status=$(jq -r '.InvocationResult.InvocationStatus // "Pending"' <<<"$result")
             case "$status" in
               Pending|Running) continue ;;
