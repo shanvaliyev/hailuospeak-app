@@ -90,6 +90,12 @@ Run standalone Node/Bun tools that use Varlock from the owning app directory so 
 
 ## Deployment
 
+### Aliyun deployment canary
+
+Pushes to `main` run the [canary workflow](.github/workflows/aliyun-canary.yml). It publishes the isolated canary to private ACR, promotes the digest to `latest`, then invokes a saved Command Assistant command on the Simple Application Server. The job passes only after the server reports the published digest and the commit SHA served over HTTP. The server timer is disabled; no EventBridge or Function Compute is involved. This does not deploy the production app.
+
+For the workflow's RAM role, scope `swas-open:DescribeInvocationResult` to the server's `acs:swas-open:<region>:<account>:instance/<instance-id>` ARN. Aliyun's permission diagnostic uses `instance/` for this API even though its reference lists `command/`.
+
 ### Docker Compose
 
 - Target: web + server
