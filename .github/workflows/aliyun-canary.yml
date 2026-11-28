@@ -67,8 +67,14 @@ jobs:
           printf '%s' "$password" | docker login "${ACR_REPOSITORY%%/*}" \
             --username "$username" --password-stdin
           tag="$ACR_REPOSITORY:$GITHUB_SHA"
-          docker push "$tag" | tee "$DOCKER_CONFIG/push.log"
-          digest=$(awk '/digest: sha256:/ { print $3 }' "$DOCKER_CONFIG/push.log")
+          if (( GITHUB_RUN_ATTEMPT > 1 )) && docker pull "$tag" >&2; then
+            # A previous attempt may have published this immutable tag before failing to deploy.
+            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$tag" |
+              awk -v prefix="$ACR_REPOSITORY@" 'index($0, prefix) == 1 { print substr($0, length(prefix) + 1) }')
+          else
+            docker push "$tag" | tee "$DOCKER_CONFIG/push.log"
+            digest=$(awk '/digest: sha256:/ { print $3 }' "$DOCKER_CONFIG/push.log")
+          fi
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
           if [[ "$main" != "$GITHUB_SHA" ]]; then
@@ -119,7 +125,7 @@ jobs:
             echo 'Timed out waiting for Command Assistant.' >&2
             exit 1
           fi
-          output=$(jq -er '.InvocationResult | select(.ExitCode == 0) | .Output' <<<"$result")
+          output=$(jq -er '.InvocationResult | select(.ExitCode == 0) | .Output' <<<"$result" | base64 --decode)
           if ! grep -Fxq "DEPLOYED_IMAGE=$ACR_REPOSITORY@$DIGEST" <<<"$output" ||
              ! grep -Fxq "HTTP_REVISION=$GITHUB_SHA" <<<"$output"; then
             echo 'The server did not confirm the published digest and HTTP revision.' >&2
