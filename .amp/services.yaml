@@ -1,0 +1,17 @@
+services:
+    app:
+        command: cargo run --quiet -- serve --port "$PORT"
+        port: 8000
+        health: /up
+        portal:
+            url: /
+            title: HailuoSpeak
+            description: Log in with 13800138000 (the seeded admin). The login page shows the code.
+        portals:
+            - url: /admin
+              title: Admin
+    speech:
+        # Scores recordings. The first start downloads the Whisper models.
+        command: uv run --no-dev fastapi run main.py --host 127.0.0.1 --port "$PORT"
+        cwd: speech
+        port: 8001

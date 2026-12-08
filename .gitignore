@@ -15,3 +15,7 @@
 # Local environment
 .env
 /.cargo/config.local.toml
+
+# Amp orb state
+/.amp/portals/
+/.amp/in/

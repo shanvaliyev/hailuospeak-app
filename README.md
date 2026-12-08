@@ -1,34 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HailuoSpeak
 
-## About Laravel
+A shadowing app for Chinese speakers learning English. A learner hears a native sentence, echoes it back, and sees which words landed and which to tune.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## What's in it
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- A catalog of lessons grouped by topic and collection, with search, level filters and per-learner progress.
+- A practice room: one sentence at a time, the model reading, hold-to-record, and word-by-word feedback.
+- A lesson report, a progress page (streak, heatmap, weekly score, stickers, history) and a profile.
+- Phone-number sign-in with a texted code. A new number creates an account.
+- Three free lessons per learner, then a one-off Alipay payment for one, three or twelve months.
+- An admin area at `/admin` for lessons, sentences, lesson audio, topics and collections.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+[Laravel for Rust](https://laravel.com/rust/docs) with Postgres, and an Inertia v3, React 19, TypeScript, Tailwind v4 and shadcn frontend built by Vite Plus. `speech/` is a small FastAPI service that transcribes a recording with WhisperX; the app aligns its words against the sentence to score a take.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Run it
 
-## Code of Conduct
+You need Rust, Node 22 or newer, Postgres and, for scoring, [uv](https://docs.astral.sh/uv/).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sh
+cp .env.example .env
+createdb hailuospeak                  # match DATABASE_URL in .env
+npm ci
+cargo run -- key:generate
+cargo run -- migrate:fresh --seed
+npm run dev                           # app on http://localhost:8000, with Vite and the queue worker
+```
 
-## Security Vulnerabilities
+In a second terminal, start the speech service on the port `TRANSCRIBE_URL` points at:
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+```sh
+cd speech
+uv run fastapi run main.py --port 8001
+```
 
-## License
+Without the speech service the app still works: takes are saved and can be played back, but they have no score.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The seeder creates an admin, `13800138000`. In local development no text is sent: the login page shows the code.
+
+In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensure` starts both services.
+
+## Configuration
+
+`.env.example` lists every variable. The ones this app adds:
+
+| Variable | Purpose |
+| --- | --- |
+| `TRANSCRIBE_URL` | The speech service's `/transcribe` endpoint. |
+| `ALIYUN_ACCESS_KEY_ID`, `ALIYUN_ACCESS_KEY_SECRET`, `ALIYUN_SMS_SIGN_NAME`, `ALIYUN_SMS_TEMPLATE_CODE` | Send sign-in codes through Aliyun SMS. Without them codes go to the framework's SMS sender (`SMS_SENDER`, the log by default). |
+| `ALIPAY_APP_ID`, `ALIPAY_SELLER_ID`, `ALIPAY_APP_PRIVATE_KEY`, `ALIPAY_PUBLIC_KEY`, `ALIPAY_GATEWAY` | Alipay page payments. Without them plans are listed but can't be bought. |
+
+To make someone an admin, set their `role` to `admin` in the `users` table.
+
+## Checks
+
+```sh
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+npm run types:check && npm run check && npm run build
+```
+
+## Layout
+
+- `src/routes/` lists every URL; `src/http/handlers/` holds one module per resource.
+- `src/models/` holds the models; `src/actions/` the multi-step writes (saving a take, completing a payment).
+- `src/support/` holds scoring, activity (streaks and the heatmap) and the catalog view of lessons.
+- `src/services/` wraps the speech service, Aliyun SMS, Alipay and sign-in codes.
+- `resources/js/pages/` mirrors the Inertia page names; shared pieces live in `resources/js/components/`.

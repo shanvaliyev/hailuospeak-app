@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs whenever an orb wakes: Postgres isn't supervised, so bring it back.
+set -euo pipefail
+
+sudo service postgresql start >/dev/null
