@@ -1,1 +1,14 @@
-pub mod welcome;
+pub mod admin;
+pub mod attempts;
+pub mod checkout;
+pub mod collections;
+pub mod home;
+pub mod lessons;
+pub mod onboarding;
+pub mod payments;
+pub mod pricing;
+pub mod profile;
+pub mod progress;
+pub mod recordings;
+pub mod sessions;
+pub mod topics;

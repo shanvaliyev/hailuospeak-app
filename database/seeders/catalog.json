@@ -1,0 +1,1274 @@
+[
+    {
+        "name": "Daily life",
+        "icon": "clock",
+        "tint": "pink",
+        "description": "Mornings, errands, neighbours and everything else an ordinary day asks you to say.",
+        "lessons": [
+            {
+                "title": "Ordering Coffee",
+                "chinese_title": "点一杯咖啡",
+                "difficulty": "a2",
+                "duration_minutes": 8,
+                "training_focus": ["politeness", "expressions"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Hi, could I get a large latte with oat milk, please?",
+                        "chinese": "你好，请给我一杯大杯燕麦奶拿铁，好吗？",
+                        "featured_words": ["latte", "oat"],
+                        "speaker": "顾客"
+                    },
+                    {
+                        "english": "Would you like that hot or iced?",
+                        "chinese": "您想要热的还是冰的？",
+                        "featured_words": ["iced"],
+                        "speaker": "店员"
+                    },
+                    {
+                        "english": "Hot, please. And can I add a shot of vanilla?",
+                        "chinese": "热的，谢谢。可以加一份香草糖浆吗？",
+                        "featured_words": ["vanilla", "shot"],
+                        "speaker": "顾客"
+                    },
+                    {
+                        "english": "Sure! That'll be four seventy-five.",
+                        "chinese": "当然可以！一共是四块七毛五。",
+                        "featured_words": [],
+                        "speaker": "店员"
+                    },
+                    {
+                        "english": "Here you go. Keep the change.",
+                        "chinese": "给你。不用找了。",
+                        "featured_words": ["change"],
+                        "speaker": "顾客"
+                    }
+                ]
+            },
+            {
+                "title": "Small Talk with Neighbors",
+                "chinese_title": "和邻居寒暄",
+                "difficulty": "b1",
+                "duration_minutes": 12,
+                "training_focus": ["fluency", "greetings"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Good morning! Lovely weather we're having, isn't it?",
+                        "chinese": "早上好！天气真不错，是吧？",
+                        "featured_words": ["lovely"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "It really is. I heard it might rain later, though.",
+                        "chinese": "确实是。不过我听说晚些时候可能会下雨。",
+                        "featured_words": ["though"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Oh, I hope not. I'm planning to go for a walk this afternoon.",
+                        "chinese": "哦，希望不会。我打算今天下午去散步。",
+                        "featured_words": ["planning"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "That sounds nice. Have you tried the new trail by the park?",
+                        "chinese": "听起来不错。你试过公园旁边那条新步道吗？",
+                        "featured_words": ["trail"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Not yet! I'll definitely check it out. Thanks for the tip!",
+                        "chinese": "还没有！我一定会去看看的。谢谢你的推荐！",
+                        "featured_words": ["definitely", "tip"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Making Breakfast",
+                "chinese_title": "做早餐",
+                "difficulty": "a1",
+                "duration_minutes": 5,
+                "training_focus": ["vocabulary", "daily-life"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Do you want eggs or cereal this morning?",
+                        "chinese": "今天早上你想吃鸡蛋还是麦片？",
+                        "featured_words": ["cereal"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Eggs, please. Could you make them scrambled?",
+                        "chinese": "鸡蛋吧。可以做成炒蛋吗？",
+                        "featured_words": ["scrambled"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Of course. The toast is almost ready too.",
+                        "chinese": "当然。吐司也快好了。",
+                        "featured_words": ["toast"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Taking a Taxi",
+                "chinese_title": "乘出租车",
+                "difficulty": "a2",
+                "duration_minutes": 10,
+                "training_focus": ["directions", "requests"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Could you take me to the central station, please?",
+                        "chinese": "请送我去中央车站，好吗？",
+                        "featured_words": ["station"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sure. Are you in a hurry?",
+                        "chinese": "好的。您赶时间吗？",
+                        "featured_words": ["hurry"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "A little. My train leaves in twenty minutes.",
+                        "chinese": "有一点。我的火车二十分钟后发车。",
+                        "featured_words": ["leaves"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "No problem, I'll take the faster route.",
+                        "chinese": "没问题，我走快一点的路线。",
+                        "featured_words": ["route"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Asking for Directions",
+                "chinese_title": "问路",
+                "difficulty": "a2",
+                "duration_minutes": 8,
+                "training_focus": ["directions", "questions"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Excuse me, how do I get to the museum from here?",
+                        "chinese": "打扰一下，从这里怎么去博物馆？",
+                        "featured_words": ["museum"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Go straight and turn left at the second light.",
+                        "chinese": "一直走，在第二个红绿灯左转。",
+                        "featured_words": ["straight"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Is it far? Should I take the bus?",
+                        "chinese": "远吗？我需要坐公交车吗？",
+                        "featured_words": ["far"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "It's about a ten-minute walk. You'll see it on your right.",
+                        "chinese": "大概走十分钟。你会在右手边看到它。",
+                        "featured_words": ["walk"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Buying a Train Ticket",
+                "chinese_title": "买火车票",
+                "difficulty": "a2",
+                "duration_minutes": 9,
+                "training_focus": ["transactions", "numbers"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "One ticket to Oxford, please. Second class.",
+                        "chinese": "请给我一张去牛津的票，二等座。",
+                        "featured_words": ["ticket", "class"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Single or return?",
+                        "chinese": "单程还是往返？",
+                        "featured_words": ["single", "return"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Return, please. Coming back on Sunday evening.",
+                        "chinese": "往返，谢谢。周日晚上回来。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "That's thirty-two pounds. Platform four.",
+                        "chinese": "一共三十二英镑。四号站台。",
+                        "featured_words": ["platform"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Grocery Shopping",
+                "chinese_title": "超市购物",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["vocabulary", "requests"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Excuse me, where can I find the olive oil?",
+                        "chinese": "打扰一下，橄榄油在哪里？",
+                        "featured_words": ["olive"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "It's in aisle six, next to the vinegar.",
+                        "chinese": "在六号通道，醋的旁边。",
+                        "featured_words": ["aisle", "vinegar"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Great, thanks. Are the strawberries on sale?",
+                        "chinese": "太好了，谢谢。草莓在打折吗？",
+                        "featured_words": ["sale"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, two boxes for five dollars today.",
+                        "chinese": "是的，今天两盒五美元。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Returning an Item",
+                "chinese_title": "退货",
+                "difficulty": "b1",
+                "duration_minutes": 11,
+                "training_focus": ["complaints", "politeness"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Hi, I'd like to return this jacket. It doesn't fit.",
+                        "chinese": "你好，我想退这件夹克。尺寸不合适。",
+                        "featured_words": ["return", "fit"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Do you have the receipt with you?",
+                        "chinese": "您带收据了吗？",
+                        "featured_words": ["receipt"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, here it is. I bought it last week.",
+                        "chinese": "带了，给你。我上周买的。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "No problem. Would you like a refund or an exchange?",
+                        "chinese": "没问题。您想退款还是换货？",
+                        "featured_words": ["refund", "exchange"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "At the Pharmacy",
+                "chinese_title": "在药店",
+                "difficulty": "b1",
+                "duration_minutes": 9,
+                "training_focus": ["health", "requests"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hi, do you have anything for a sore throat?",
+                        "chinese": "你好，有治嗓子疼的药吗？",
+                        "featured_words": ["sore", "throat"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "These lozenges should help. Take one every few hours.",
+                        "chinese": "这些含片应该有用。每隔几小时含一片。",
+                        "featured_words": ["lozenges"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Thanks. Is it okay to take with cold medicine?",
+                        "chinese": "谢谢。可以和感冒药一起吃吗？",
+                        "featured_words": ["medicine"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, but read the label just to be safe.",
+                        "chinese": "可以，不过为保险起见请看一下说明。",
+                        "featured_words": ["label"],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Work",
+        "icon": "briefcase",
+        "tint": "gray",
+        "description": "Meetings, emails, interviews and the coffee chat after. Sound sure of yourself at work.",
+        "lessons": [
+            {
+                "title": "Morning Stand-up",
+                "chinese_title": "晨会汇报",
+                "difficulty": "b1",
+                "duration_minutes": 8,
+                "training_focus": ["structure", "conciseness"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Yesterday I finished the report and sent it for review.",
+                        "chinese": "昨天我完成了报告并发出去审阅了。",
+                        "featured_words": ["review"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Today I'm focusing on the client presentation.",
+                        "chinese": "今天我主要做客户演示。",
+                        "featured_words": ["presentation"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'm blocked on the design files — still waiting on them.",
+                        "chinese": "我被设计文件卡住了——还在等。",
+                        "featured_words": ["blocked"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'll follow up with the design team after this.",
+                        "chinese": "会后我会和设计团队跟进。",
+                        "featured_words": ["follow"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "One-on-One with Your Manager",
+                "chinese_title": "和经理一对一",
+                "difficulty": "b1",
+                "duration_minutes": 14,
+                "training_focus": ["feedback", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Thanks for making time. I wanted to talk about my goals.",
+                        "chinese": "谢谢你抽空。我想聊聊我的目标。",
+                        "featured_words": ["goals"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Of course. How do you feel things are going?",
+                        "chinese": "当然。你觉得最近进展如何？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Mostly good, but I'd like more ownership of projects.",
+                        "chinese": "大体不错，不过我希望能更多地主导项目。",
+                        "featured_words": ["ownership"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "That's fair. Let's find a project for you to lead.",
+                        "chinese": "有道理。我们来找一个让你主导的项目。",
+                        "featured_words": ["lead"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Leading a Kickoff",
+                "chinese_title": "主持项目启动会",
+                "difficulty": "b2",
+                "duration_minutes": 13,
+                "training_focus": ["leadership", "structure"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Thanks everyone for joining. Let's get started.",
+                        "chinese": "谢谢大家参加。我们开始吧。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "The goal of this project is to launch by the end of Q3.",
+                        "chinese": "这个项目的目标是在三季度末上线。",
+                        "featured_words": ["launch"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'll walk you through the timeline and key milestones.",
+                        "chinese": "我来给大家讲一下时间线和关键节点。",
+                        "featured_words": ["milestones"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Please share any concerns before we wrap up.",
+                        "chinese": "在结束之前，请提出任何顾虑。",
+                        "featured_words": ["concerns"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Water Cooler Chat",
+                "chinese_title": "茶水间闲聊",
+                "difficulty": "a2",
+                "duration_minutes": 8,
+                "training_focus": ["small-talk", "expressions"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hey, how was your weekend?",
+                        "chinese": "嘿，你周末过得怎么样？",
+                        "featured_words": ["weekend"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Pretty relaxing. I finally caught up on sleep.",
+                        "chinese": "挺放松的。终于把觉补回来了。",
+                        "featured_words": ["relaxing"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Nice! Did you see the game on Saturday?",
+                        "chinese": "不错！你看周六那场比赛了吗？",
+                        "featured_words": ["game"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I missed it. Who won?",
+                        "chinese": "我错过了。谁赢了？",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Coffee Break Catch-up",
+                "chinese_title": "咖啡时间叙旧",
+                "difficulty": "b1",
+                "duration_minutes": 9,
+                "training_focus": ["fluency", "small-talk"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "I feel like I haven't seen you in ages!",
+                        "chinese": "感觉我们好久没见了！",
+                        "featured_words": ["ages"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I know, it's been a busy couple of weeks.",
+                        "chinese": "是啊，这几周一直很忙。",
+                        "featured_words": ["busy"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Are you still working on the new app?",
+                        "chinese": "你还在做那个新应用吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yeah, we just shipped the first version. It's a relief.",
+                        "chinese": "是的，我们刚发布了第一版，松了口气。",
+                        "featured_words": ["shipped", "relief"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Scheduling a Call",
+                "chinese_title": "安排电话会议",
+                "difficulty": "b1",
+                "duration_minutes": 8,
+                "training_focus": ["scheduling", "politeness"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Would you be free for a quick call tomorrow?",
+                        "chinese": "你明天有空打个简短的电话吗？",
+                        "featured_words": ["free"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sure, does ten in the morning work for you?",
+                        "chinese": "可以，上午十点方便吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Ten is perfect. I'll send a calendar invite.",
+                        "chinese": "十点正好。我发个日历邀请。",
+                        "featured_words": ["invite"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Great, talk to you then.",
+                        "chinese": "好的，到时候聊。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Following Up by Email",
+                "chinese_title": "邮件跟进",
+                "difficulty": "b2",
+                "duration_minutes": 10,
+                "training_focus": ["writing", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "I'm just following up on my previous email.",
+                        "chinese": "我想跟进一下之前那封邮件。",
+                        "featured_words": ["following"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'd appreciate an update whenever you get a chance.",
+                        "chinese": "您有空时给我个进展，我会很感激。",
+                        "featured_words": ["update"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Please let me know if you need anything from my side.",
+                        "chinese": "如果需要我这边提供什么，请告诉我。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Looking forward to hearing from you.",
+                        "chinese": "期待您的回复。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Talking About Your Experience",
+                "chinese_title": "介绍工作经历",
+                "difficulty": "b2",
+                "duration_minutes": 12,
+                "training_focus": ["storytelling", "confidence"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "In my last role, I led a team of five engineers.",
+                        "chinese": "在上一份工作中，我带了五名工程师。",
+                        "featured_words": ["led"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'm most proud of cutting our load time in half.",
+                        "chinese": "我最自豪的是把加载时间缩短了一半。",
+                        "featured_words": ["proud"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I enjoy solving problems that affect real users.",
+                        "chinese": "我喜欢解决影响真实用户的问题。",
+                        "featured_words": ["solving"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'm looking for a role with more impact.",
+                        "chinese": "我在寻找一个更有影响力的岗位。",
+                        "featured_words": ["impact"],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Travel",
+        "icon": "plane",
+        "tint": "blue",
+        "description": "Airports, hotels, directions and the small talk in between. Sound at ease away from home.",
+        "lessons": [
+            {
+                "title": "Checking In",
+                "chinese_title": "办理登机",
+                "difficulty": "a2",
+                "duration_minutes": 9,
+                "training_focus": ["travel", "requests"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Good morning. May I see your passport, please?",
+                        "chinese": "早上好。可以看一下您的护照吗？",
+                        "featured_words": ["passport"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Here you are. I'd like a window seat if possible.",
+                        "chinese": "给您。如果可以的话，我想要靠窗的座位。",
+                        "featured_words": ["window"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Of course. Are you checking any bags?",
+                        "chinese": "当然。您要托运行李吗？",
+                        "featured_words": ["bags"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Just one. Here's my suitcase.",
+                        "chinese": "只有一件。这是我的行李箱。",
+                        "featured_words": ["suitcase"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Going Through Security",
+                "chinese_title": "过安检",
+                "difficulty": "b1",
+                "duration_minutes": 8,
+                "training_focus": ["travel", "instructions"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Please place your laptop in a separate tray.",
+                        "chinese": "请把笔记本电脑单独放在一个托盘里。",
+                        "featured_words": ["tray"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Do I need to take off my shoes?",
+                        "chinese": "我需要脱鞋吗？",
+                        "featured_words": ["shoes"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, and please remove any liquids from your bag.",
+                        "chinese": "需要，请把包里的液体都拿出来。",
+                        "featured_words": ["liquids"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "All done. You can collect your things over there.",
+                        "chinese": "好了。您可以在那边取您的东西。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Checking Into a Hotel",
+                "chinese_title": "酒店入住",
+                "difficulty": "a2",
+                "duration_minutes": 9,
+                "training_focus": ["travel", "requests"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hi, I have a reservation under the name Chen.",
+                        "chinese": "你好，我有一个预订，名字是陈。",
+                        "featured_words": ["reservation"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Welcome! You're in room 502 on the fifth floor.",
+                        "chinese": "欢迎！您住在五楼的502房间。",
+                        "featured_words": ["floor"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "What time is breakfast served?",
+                        "chinese": "早餐几点开始？",
+                        "featured_words": ["breakfast"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "From seven to ten in the main restaurant.",
+                        "chinese": "从七点到十点，在主餐厅。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Asking for Recommendations",
+                "chinese_title": "请人推荐景点",
+                "difficulty": "b1",
+                "duration_minutes": 10,
+                "training_focus": ["travel", "fluency"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "We're here for two days. What should we see?",
+                        "chinese": "我们待两天。有什么值得看的吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "The old town is beautiful, especially in the evening.",
+                        "chinese": "老城区很美，尤其是傍晚的时候。",
+                        "featured_words": ["evening"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Is there anywhere good to eat nearby?",
+                        "chinese": "附近有什么好吃的地方吗？",
+                        "featured_words": ["nearby"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Try the seafood place by the harbor — it's a local favorite.",
+                        "chinese": "试试港口边那家海鲜店——本地人都很喜欢。",
+                        "featured_words": ["harbor", "favorite"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Booking a Tour",
+                "chinese_title": "预订游览团",
+                "difficulty": "b1",
+                "duration_minutes": 9,
+                "training_focus": ["travel", "transactions"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hi, do you have any city tours tomorrow?",
+                        "chinese": "你好，明天有城市游览团吗？",
+                        "featured_words": ["tours"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, we have one at nine and one at two.",
+                        "chinese": "有的，九点一场，两点一场。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "How long does the tour last?",
+                        "chinese": "游览要持续多久？",
+                        "featured_words": ["last"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "About three hours, including a stop for lunch.",
+                        "chinese": "大约三个小时，包括一次午餐停留。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Food",
+        "icon": "coffee",
+        "tint": "green",
+        "description": "Cafés, menus, splitting the bill and sending a dish back.",
+        "lessons": [
+            {
+                "title": "Booking a Table",
+                "chinese_title": "订餐位",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["transactions", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hi, I'd like to book a table for two tonight.",
+                        "chinese": "你好，我想订今晚两人的餐位。",
+                        "featured_words": ["book"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "What time would you like to come in?",
+                        "chinese": "您想几点来？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Around seven, if you have anything.",
+                        "chinese": "七点左右，如果有位子的话。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Seven works. Could I have a name for the booking?",
+                        "chinese": "七点可以。请问预订用什么名字？",
+                        "featured_words": ["booking"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Ordering Dinner",
+                "chinese_title": "点晚餐",
+                "difficulty": "a2",
+                "duration_minutes": 8,
+                "training_focus": ["food", "requests"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Are you ready to order, or do you need a minute?",
+                        "chinese": "您准备好点餐了吗，还是再看一会儿？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'll have the grilled salmon, please.",
+                        "chinese": "我要一份烤三文鱼，谢谢。",
+                        "featured_words": ["salmon"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Would you like a side with that?",
+                        "chinese": "需要配菜吗？",
+                        "featured_words": ["side"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, a green salad would be great.",
+                        "chinese": "好的，来份蔬菜沙拉就很好。",
+                        "featured_words": ["salad"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Paying the Bill",
+                "chinese_title": "买单",
+                "difficulty": "a2",
+                "duration_minutes": 6,
+                "training_focus": ["transactions", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Could we get the bill when you have a moment?",
+                        "chinese": "您方便的时候能给我们结账吗？",
+                        "featured_words": ["bill"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Of course. Will you be paying together or separately?",
+                        "chinese": "当然。您是一起结还是分开结？",
+                        "featured_words": ["separately"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Together, please. Can I pay by card?",
+                        "chinese": "一起结，谢谢。可以刷卡吗？",
+                        "featured_words": ["card"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Absolutely. Just tap whenever you're ready.",
+                        "chinese": "当然可以。您准备好就刷一下。",
+                        "featured_words": ["tap"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Ordering Brunch",
+                "chinese_title": "点早午餐",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["food", "expressions"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Can I get the avocado toast and a flat white?",
+                        "chinese": "我可以点牛油果吐司和一杯馥芮白吗？",
+                        "featured_words": ["avocado"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sure. Would you like an egg on top?",
+                        "chinese": "好的。要在上面加个鸡蛋吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, poached if you can.",
+                        "chinese": "好的，可以的话要水波蛋。",
+                        "featured_words": ["poached"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Great choice. I'll bring it right out.",
+                        "chinese": "选得好。马上给您端上来。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Asking About Allergies",
+                "chinese_title": "询问过敏信息",
+                "difficulty": "b1",
+                "duration_minutes": 8,
+                "training_focus": ["health", "food"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Does this dish contain any nuts?",
+                        "chinese": "这道菜里有坚果吗？",
+                        "featured_words": ["nuts"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Let me check with the kitchen for you.",
+                        "chinese": "我帮您问一下厨房。",
+                        "featured_words": ["kitchen"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I have a serious peanut allergy.",
+                        "chinese": "我对花生严重过敏。",
+                        "featured_words": ["allergy"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Thanks for letting us know. We'll be careful.",
+                        "chinese": "谢谢您告诉我们。我们会注意的。",
+                        "featured_words": ["careful"],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Social",
+        "icon": "message",
+        "tint": "blue",
+        "description": "Making plans, small talk and celebrating. The English you use with friends.",
+        "lessons": [
+            {
+                "title": "Inviting a Friend Out",
+                "chinese_title": "约朋友出去",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["invitations", "fluency"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Are you free this Friday night?",
+                        "chinese": "你这周五晚上有空吗？",
+                        "featured_words": ["free"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I think so. What did you have in mind?",
+                        "chinese": "应该有。你想做什么？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "There's a new film out. Want to come?",
+                        "chinese": "有部新电影上映了。想一起去吗？",
+                        "featured_words": ["film"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sounds fun! Let's grab dinner first.",
+                        "chinese": "听起来不错！我们先去吃个饭吧。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Rescheduling Plans",
+                "chinese_title": "改约时间",
+                "difficulty": "b1",
+                "duration_minutes": 8,
+                "training_focus": ["apologies", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "I'm so sorry, but something came up for tonight.",
+                        "chinese": "非常抱歉，今晚临时有事。",
+                        "featured_words": ["came"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "No worries at all. Should we try another day?",
+                        "chinese": "完全没关系。我们改天吧？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, would Sunday afternoon work for you?",
+                        "chinese": "好的，周日下午方便吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sunday's perfect. Let's do it then.",
+                        "chinese": "周日正好。就那天吧。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Meeting Someone New",
+                "chinese_title": "认识新朋友",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["introductions", "greetings"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Hi, I don't think we've met. I'm Daniel.",
+                        "chinese": "你好，我们好像还没见过。我是丹尼尔。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Nice to meet you, Daniel. I'm Mia.",
+                        "chinese": "很高兴认识你，丹尼尔。我是米娅。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "So how do you know the host?",
+                        "chinese": "你是怎么认识主人的？",
+                        "featured_words": ["host"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "We used to work together. What about you?",
+                        "chinese": "我们以前是同事。你呢？",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Talking About the Weekend",
+                "chinese_title": "聊周末",
+                "difficulty": "a2",
+                "duration_minutes": 6,
+                "training_focus": ["small-talk", "fluency"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Do you have any plans for the weekend?",
+                        "chinese": "你周末有什么计划吗？",
+                        "featured_words": ["plans"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I'm hoping to go hiking if the weather's good.",
+                        "chinese": "天气好的话我想去爬山。",
+                        "featured_words": ["hiking"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "That sounds lovely. Where do you usually go?",
+                        "chinese": "听起来真好。你一般去哪里？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "There's a great trail just outside the city.",
+                        "chinese": "城外有一条很棒的步道。",
+                        "featured_words": ["trail"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Wishing Happy Birthday",
+                "chinese_title": "祝生日快乐",
+                "difficulty": "a1",
+                "duration_minutes": 5,
+                "training_focus": ["expressions", "greetings"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Happy birthday! I hope you have a wonderful day.",
+                        "chinese": "生日快乐！希望你今天过得愉快。",
+                        "featured_words": ["wonderful"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Thank you so much! That means a lot.",
+                        "chinese": "太谢谢你了！我很感动。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I got you a little something. I hope you like it.",
+                        "chinese": "我给你准备了点小礼物，希望你喜欢。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Campus",
+        "icon": "book",
+        "tint": "green",
+        "description": "Classrooms, study groups and office hours. Everything you say on campus.",
+        "lessons": [
+            {
+                "title": "Asking a Question in Class",
+                "chinese_title": "课堂提问",
+                "difficulty": "a2",
+                "duration_minutes": 7,
+                "training_focus": ["questions", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Excuse me, could you explain that last part again?",
+                        "chinese": "打扰一下，您能再讲一遍最后那部分吗？",
+                        "featured_words": ["explain"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Sure. Which step didn't make sense?",
+                        "chinese": "当然。哪一步不太明白？",
+                        "featured_words": ["step"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "The second formula — I got a bit lost.",
+                        "chinese": "第二个公式——我有点跟不上。",
+                        "featured_words": ["formula"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "No problem, let's go through it slowly.",
+                        "chinese": "没问题，我们慢慢来过一遍。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Joining a Study Group",
+                "chinese_title": "加入学习小组",
+                "difficulty": "b1",
+                "duration_minutes": 9,
+                "training_focus": ["collaboration", "fluency"],
+                "highlighted": true,
+                "sentences": [
+                    {
+                        "english": "Hi, is there room for one more in your study group?",
+                        "chinese": "你好，你们的学习小组还能再加一个人吗？",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Definitely! We meet on Tuesdays in the library.",
+                        "chinese": "当然可以！我们周二在图书馆碰头。",
+                        "featured_words": ["library"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Perfect. What are you covering this week?",
+                        "chinese": "太好了。这周复习什么内容？",
+                        "featured_words": ["covering"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "We're reviewing for the midterm exam.",
+                        "chinese": "我们在为期中考试复习。",
+                        "featured_words": ["midterm"],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "Talking to a Professor",
+                "chinese_title": "和教授交流",
+                "difficulty": "b2",
+                "duration_minutes": 11,
+                "training_focus": ["formal", "politeness"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Thank you for seeing me during office hours.",
+                        "chinese": "谢谢您在答疑时间见我。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I wanted to ask about extending my deadline.",
+                        "chinese": "我想问一下能否延长我的截止日期。",
+                        "featured_words": ["deadline"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I've been unwell and fell behind on the essay.",
+                        "chinese": "我最近身体不适，论文落下了进度。",
+                        "featured_words": ["behind"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "I understand. Let's work out a new date together.",
+                        "chinese": "我理解。我们一起定个新日期吧。",
+                        "featured_words": [],
+                        "speaker": null
+                    }
+                ]
+            },
+            {
+                "title": "At the Library",
+                "chinese_title": "在图书馆",
+                "difficulty": "a2",
+                "duration_minutes": 6,
+                "training_focus": ["requests", "vocabulary"],
+                "highlighted": false,
+                "sentences": [
+                    {
+                        "english": "Hi, how many books can I borrow at once?",
+                        "chinese": "你好，我一次可以借几本书？",
+                        "featured_words": ["borrow"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Up to ten, for three weeks each.",
+                        "chinese": "最多十本，每本可借三周。",
+                        "featured_words": [],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Can I renew them online?",
+                        "chinese": "可以在网上续借吗？",
+                        "featured_words": ["renew"],
+                        "speaker": null
+                    },
+                    {
+                        "english": "Yes, as long as no one else has reserved them.",
+                        "chinese": "可以，只要没有别人预约。",
+                        "featured_words": ["reserved"],
+                        "speaker": null
+                    }
+                ]
+            }
+        ]
+    }
+]
