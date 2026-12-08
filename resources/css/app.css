@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/bricolage-grotesque';
 
 @source '../js';
 
@@ -8,7 +11,132 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+        system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
+    --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+
+    --text-xs: 12px;
+    --text-xs--line-height: 16px;
+    --text-sm: 13px;
+    --text-sm--line-height: 18px;
+    --text-base: 15px;
+    --text-base--line-height: 22px;
+    --text-md: 17px;
+    --text-md--line-height: 22px;
+
+    --tracking-tight: -0.02em;
+    --tracking-wide: 0.08em;
+
+    --color-ink: #111111;
+    --color-line: #e8e8e8;
+    --color-surface: #f5f5f5;
+    --color-primary-strong: oklch(52% 0.2 358);
+    --color-primary-soft: oklch(96% 0.025 358);
+    --color-primary-tint: oklch(86% 0.09 358);
+    --color-listen: #2b5cff;
+    --color-listen-soft: #e3eaff;
+    --color-good: #1f8a4c;
+    --color-weak: #e5a800;
+    --color-bad: #d93025;
+
+    --shadow-hard: 4px 4px 0 var(--color-ink);
+    --shadow-hard-sm: 2px 2px 0 var(--color-ink);
+    --shadow-hard-primary: 3px 3px 0 var(--primary);
+}
+
+@theme inline {
+    --font-heading: var(--font-display);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #ffffff;
+    --foreground: #111111;
+    --card: #ffffff;
+    --card-foreground: #111111;
+    --popover: #ffffff;
+    --popover-foreground: #111111;
+    --primary: oklch(64% 0.22 358);
+    --primary-foreground: #ffffff;
+    --secondary: #f5f5f5;
+    --secondary-foreground: #111111;
+    --muted: #f5f5f5;
+    --muted-foreground: #6b6b6b;
+    --accent: #f5f5f5;
+    --accent-foreground: #111111;
+    --destructive: #d93025;
+    --border: #e8e8e8;
+    --input: #e8e8e8;
+    --ring: #111111;
+    --radius: 0.875rem;
+}
+
+/* Each topic picks one of these tints; cards, tiles and icons read the variables. */
+.tint-blue {
+    --tint: #e3eaff;
+    --tint-mid: #cdd9ff;
+    --tint-deep: #b7c8ff;
+    --tint-ink: #2b5cff;
+    --tint-text: #45506b;
+}
+.tint-green {
+    --tint: #ddf6e4;
+    --tint-mid: #c4edd0;
+    --tint-deep: #a9e2bc;
+    --tint-ink: #1e7546;
+    --tint-text: #45584b;
+}
+.tint-pink {
+    --tint: oklch(96% 0.025 358);
+    --tint-mid: oklch(92% 0.05 358);
+    --tint-deep: oklch(88% 0.08 358);
+    --tint-ink: oklch(52% 0.2 358);
+    --tint-text: #5e4651;
+}
+.tint-gray {
+    --tint: #f5f5f5;
+    --tint-mid: #ebebeb;
+    --tint-deep: #dedede;
+    --tint-ink: #111111;
+    --tint-text: #6b6b6b;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    html {
+        @apply font-sans;
+    }
+    body {
+        @apply bg-background text-base text-foreground antialiased;
+    }
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
 }

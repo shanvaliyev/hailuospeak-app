@@ -1,3 +1,8 @@
+import { Link } from '@inertiajs/react';
+
+import { Logo } from '@/components/brand';
+import { Button } from '@/components/ui/button';
+
 interface Props {
     error: {
         status: number;
@@ -7,15 +12,20 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
+        <div className="flex min-h-svh flex-col items-center justify-center gap-8 bg-white px-6 text-center">
+            <Logo />
+            <div className="flex flex-col items-center gap-3">
+                <span className="-rotate-3 rounded-[12px] border-2 border-ink bg-primary px-4 py-1 font-display text-[40px] leading-[48px] font-black text-white shadow-hard">
+                    {error.status}
+                </span>
+                <h1 className="font-display text-[28px] leading-9 font-black tracking-tight text-ink">
+                    {error.status === 404 ? "That page isn't here." : 'Something went wrong.'}
+                </h1>
+                <p className="max-w-[420px] text-md text-muted-foreground">{error.message}</p>
             </div>
-        </>
+            <Button asChild variant="outline-ink" size="xl">
+                <Link href="/">Back to home</Link>
+            </Button>
+        </div>
     );
 }
