@@ -24,7 +24,7 @@ export function originalClip(sentence: Sentence, hasAudio: boolean, rate = 1): C
 /** The learner's own take. Recording a sentence again keeps the same URL, so the timestamp busts the cache. */
 export function takeClip(recording: Recording): Clip {
     return {
-        src: `/recordings/${recording.id}/audio?v=${encodeURIComponent(recording.recorded_at)}`,
+        src: `/recordings/${recording.id}/audio?v=${encodeURIComponent(recording.updated_at)}`,
         start: null,
         end: null,
         seconds: recording.duration_ms / 1000,

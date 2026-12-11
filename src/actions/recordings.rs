@@ -53,7 +53,6 @@ pub async fn save(
             duration_ms,
             score,
             word_scores: Json(words),
-            recorded_at: laravel::now(),
         })
         .await;
     };
@@ -64,7 +63,6 @@ pub async fn save(
         duration_ms,
         score,
         word_scores: Json(words),
-        recorded_at: laravel::now()
     })
     .await?;
 

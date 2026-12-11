@@ -93,7 +93,7 @@ pub async fn show(
     let sentences = lesson.sentences().order_by(Sentence::position).get().await?;
     let attempt = Attempt::in_progress(&user, &lesson).first().await?;
     let recordings = match &attempt {
-        Some(attempt) => attempt.recordings().order_by(Recording::recorded_at).get().await?,
+        Some(attempt) => attempt.recordings().order_by(Recording::updated_at).get().await?,
         None => Vec::new(),
     };
 

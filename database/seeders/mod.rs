@@ -200,7 +200,8 @@ async fn demo_learner() -> laravel::Result<()> {
             duration_ms: 3200,
             score: (mean * 100.0).round() as i32,
             word_scores: Json(word_scores),
-            recorded_at: started_at.plus(5.minutes()),
+            created_at: started_at.plus(5.minutes()),
+            updated_at: started_at.plus(5.minutes()),
         })
         .await?;
     }
@@ -209,10 +210,11 @@ async fn demo_learner() -> laravel::Result<()> {
         .filter(Lesson::title.eq("Making Breakfast"))
         .first_or_fail()
         .await?;
+    let started_at = laravel::now().minus(1.hour());
     let attempt = create!(Attempt {
         user: &learner,
         lesson: &in_progress,
-        started_at: laravel::now().minus(1.hour()),
+        started_at: &started_at,
     })
     .await?;
 
@@ -223,7 +225,8 @@ async fn demo_learner() -> laravel::Result<()> {
             audio_path: "",
             duration_ms: 2800,
             score: 88,
-            recorded_at: laravel::now().minus(1.hour()),
+            created_at: &started_at,
+            updated_at: &started_at,
         })
         .await?;
     }

@@ -32,8 +32,8 @@ pub struct Recording {
     pub score: Option<i32>,
     #[default]
     pub word_scores: Json<Vec<WordScore>>,
-    pub recorded_at: Timestamp,
     pub created_at: Timestamp,
+    /// When the learner recorded this take: recording the sentence again is the only update a row gets.
     pub updated_at: Timestamp,
 
     #[belongs_to]

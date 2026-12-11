@@ -59,7 +59,7 @@ impl Activity {
     pub async fn of(user: &User) -> laravel::Result<Self> {
         let user_id = user.id;
         let days = db::query!(
-            "SELECT (r.recorded_at AT TIME ZONE 'UTC' AT TIME ZONE {TIME_ZONE})::date AS day,
+            "SELECT (r.updated_at AT TIME ZONE 'UTC' AT TIME ZONE {TIME_ZONE})::date AS day,
                     COUNT(*) AS sentences,
                     COUNT(r.score) AS scored,
                     COALESCE(SUM(r.duration_ms), 0)::bigint AS duration_ms,

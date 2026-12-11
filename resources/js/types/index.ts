@@ -109,7 +109,7 @@ export interface Recording {
     duration_ms: number;
     score: number | null;
     word_scores: WordScore[];
-    recorded_at: string;
+    updated_at: string;
 }
 
 declare module '@inertiajs/core' {
