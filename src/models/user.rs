@@ -28,10 +28,10 @@ pub struct User {
     pub id: i64,
     #[auth(username)]
     pub phone_number: String,
-    pub name: Option<String>,
+    pub name: String,
     #[default]
     pub role: Role,
-    pub level: Option<Level>,
+    pub level: Level,
     pub access_expires_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: Option<PasswordHash>,

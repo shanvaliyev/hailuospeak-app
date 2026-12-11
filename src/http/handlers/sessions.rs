@@ -2,7 +2,6 @@ pub mod codes;
 
 use laravel::auth::Auth;
 use laravel::inertia::{self, Inertia, Page, props};
-use laravel::model::create;
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::invalid;
@@ -13,6 +12,9 @@ use crate::services::sign_in_codes;
 
 /// Where the session keeps the number a code was sent to, between the two login steps.
 pub const PHONE_NUMBER: &str = "sign_in.phone_number";
+
+/// Where the session keeps a number that proved itself but has no account yet, until onboarding creates one.
+pub const VERIFIED_PHONE_NUMBER: &str = "sign_in.verified_phone_number";
 
 #[laravel::input]
 #[validate(anyone)]
@@ -28,7 +30,7 @@ pub async fn create(session: Session) -> Page {
     inertia::render("Auth/Login", props! { phone_number })
 }
 
-/// Signs in with the texted code. A number we haven't seen before gets a new account.
+/// Signs in with the texted code. A number we haven't seen before goes to onboarding, which creates its account.
 pub async fn store(auth: Auth<User>, session: Session, Valid(input): Valid<SignIn>) -> laravel::Result<Redirect> {
     let Some(phone_number) = session.get::<String>(PHONE_NUMBER) else {
         invalid!(code => "Ask for a new code first.");
@@ -45,13 +47,18 @@ pub async fn store(auth: Auth<User>, session: Session, Valid(input): Valid<SignI
     }
     rate_limit::clear(&attempts).await?;
 
-    let user = User::first_or_create(User::phone_number.eq(&phone_number), create!(User { .. })).await?;
-    auth.login(&user).remember(true).await?;
     session.forget(PHONE_NUMBER);
 
-    if user.level.is_none() {
+    let Some(user) = User::query()
+        .filter(User::phone_number.eq(&phone_number))
+        .first()
+        .await?
+    else {
+        session.put(VERIFIED_PHONE_NUMBER, &phone_number);
+
         return Ok(redirect!(onboarding::show));
-    }
+    };
+    auth.login(&user).remember(true).await?;
 
     Ok(Redirect::intended(home::show, ()))
 }

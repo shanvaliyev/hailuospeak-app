@@ -4,9 +4,9 @@ export type Tint = 'blue' | 'green' | 'pink' | 'gray';
 
 export interface User {
     id: number;
-    name: string | null;
+    name: string;
     phone_number: string;
-    level: Level | null;
+    level: Level;
     is_admin: boolean;
     has_full_access: boolean;
 }

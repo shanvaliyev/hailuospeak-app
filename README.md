@@ -7,7 +7,7 @@ A shadowing app for Chinese speakers learning English. A learner hears a native 
 - A catalog of lessons grouped by topic and collection, with search, level filters and per-learner progress.
 - A practice room: one sentence at a time, the model reading, hold-to-record, and word-by-word feedback.
 - A lesson report, a progress page (streak, heatmap, weekly score, stickers, history) and a profile.
-- Phone-number sign-in with a texted code. A new number creates an account.
+- Phone-number sign-in with a texted code. A new number gets an account once the learner has given a name and a level.
 - Three free lessons per learner, then a one-off Alipay payment for one, three or twelve months.
 - An admin area at `/admin` for lessons, sentences, lesson audio, topics and collections.
 

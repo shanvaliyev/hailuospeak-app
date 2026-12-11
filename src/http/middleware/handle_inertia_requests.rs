@@ -11,9 +11,9 @@ pub struct HandleInertiaRequests;
 #[derive(Serialize)]
 struct CurrentUser {
     id: i64,
-    name: Option<String>,
+    name: String,
     phone_number: String,
-    level: Option<Level>,
+    level: Level,
     is_admin: bool,
     has_full_access: bool,
 }

@@ -19,11 +19,11 @@ pub fn routes(route: &mut Router) {
         route.post("/login", sessions::store);
         route.post("/login/codes", sessions::codes::store);
         route.delete("/login/codes", sessions::codes::destroy);
+        resource!(onboarding).single();
     });
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
-        resource!(onboarding).single();
         resource!(profile).single();
 
         route.get("/lessons/{lesson}/audio", lessons::audio::show);

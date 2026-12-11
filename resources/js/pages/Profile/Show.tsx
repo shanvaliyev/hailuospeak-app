@@ -41,7 +41,7 @@ export default function ProfileShow({ access_expires_at, member_since, free_less
                 className={CARD}
                 onSubmit={(event) => {
                     event.preventDefault();
-                    form.transform((data) => ({ name: data.name.trim() || null, level: data.level || null }));
+                    form.transform((data) => ({ ...data, name: data.name.trim() }));
                     form.put('/profile', { preserveScroll: true });
                 }}
             >

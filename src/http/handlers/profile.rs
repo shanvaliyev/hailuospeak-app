@@ -7,9 +7,9 @@ use crate::models::{Level, User};
 #[laravel::input(fills = User)]
 #[validate(authenticated)]
 pub struct EditProfile {
-    #[validate(max_length(40))]
-    pub name: Option<String>,
-    pub level: Option<Level>,
+    #[validate(required.message("Tell us what to call you."), max_length(40))]
+    pub name: String,
+    pub level: Level,
 }
 
 pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {

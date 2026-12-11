@@ -3,36 +3,57 @@ import { ArrowRight, Check } from 'lucide-react';
 
 import { Logo } from '@/components/brand';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { LEVELS } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Level } from '@/types';
 
-export default function OnboardingShow({ level }: { level: Level | null }) {
-    const form = useForm({ level: level ?? 'intermediate' });
+const QUESTION = 'font-display font-black tracking-tight text-ink';
+
+export default function OnboardingShow() {
+    const form = useForm<{ name: string; level: Level }>({ name: '', level: 'intermediate' });
 
     return (
         <div className="mx-auto flex min-h-svh max-w-[520px] flex-col gap-8 px-5 py-6 sm:justify-center sm:py-14">
             <Logo />
-            <header className="flex flex-col gap-3">
-                <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                    You're in · one question, ten seconds
-                </span>
-                <h1 className="font-display text-[30px] leading-9 font-black tracking-tight text-ink sm:text-[36px] sm:leading-[42px]">
-                    How's your English right now?
-                </h1>
-                <p className="text-md text-muted-foreground">
-                    Be honest. We use it to pick your first lesson, and you can change it any time.
-                </p>
-            </header>
+            <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                You're in · two questions, ten seconds
+            </span>
 
             <form
                 className="flex grow flex-col gap-8 sm:grow-0"
                 onSubmit={(event) => {
                     event.preventDefault();
-                    form.put('/onboarding');
+                    form.transform((data) => ({ ...data, name: data.name.trim() }));
+                    form.post('/onboarding');
                 }}
             >
-                <div role="radiogroup" aria-label="Your level" className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3">
+                    <h1 className={cn(QUESTION, 'text-[30px] leading-9 sm:text-[36px] sm:leading-[42px]')}>
+                        <label htmlFor="name">What should we call you?</label>
+                    </h1>
+                    <Input
+                        id="name"
+                        value={form.data.name}
+                        onChange={(event) => form.setData('name', event.target.value)}
+                        maxLength={40}
+                        autoComplete="nickname"
+                        placeholder="Your name or a nickname"
+                        aria-invalid={form.errors.name ? true : undefined}
+                        className="h-14 rounded-[18px] border-line px-5 text-[18px] md:text-[18px]"
+                    />
+                    {form.errors.name && <p className="text-sm font-medium text-destructive">{form.errors.name}</p>}
+                </div>
+
+                <header className="flex flex-col gap-3">
+                    <h2 id="level" className={cn(QUESTION, 'text-[24px] leading-8 sm:text-[28px] sm:leading-9')}>
+                        How's your English right now?
+                    </h2>
+                    <p className="text-md text-muted-foreground">
+                        Be honest. We use it to pick your first lesson, and you can change it any time.
+                    </p>
+                </header>
+                <div role="radiogroup" aria-labelledby="level" className="flex flex-col gap-3">
                     {LEVELS.map((option) => {
                         const chosen = form.data.level === option.value;
 

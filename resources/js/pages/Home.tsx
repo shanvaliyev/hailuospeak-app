@@ -221,8 +221,7 @@ export default function Home({ quick_start, trending, collections, resume, activ
                                 {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
                             </span>
                             <h1 className="font-display text-[32px] leading-9 font-black tracking-tight text-ink sm:text-[48px] sm:leading-[52px]">
-                                {greeting()}
-                                {user.name && `, ${user.name}`}.
+                                {greeting()}, {user.name}.
                             </h1>
                             <p className="text-md text-muted-foreground sm:leading-[26px]">
                                 {activity.streak > 1

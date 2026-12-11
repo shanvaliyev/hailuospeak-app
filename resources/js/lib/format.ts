@@ -21,8 +21,8 @@ export const LEVELS: { value: Level; label: string; example: string; range: stri
     },
 ];
 
-export function levelName(level: Level | null): string {
-    return { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }[level ?? 'beginner'];
+export function levelName(level: Level): string {
+    return { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }[level];
 }
 
 export function levelRange(levels: [Difficulty, Difficulty] | null): string | null {

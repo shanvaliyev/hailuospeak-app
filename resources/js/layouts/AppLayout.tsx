@@ -73,7 +73,7 @@ function NavItem({
 }
 
 function Avatar({ user, className }: { user: User; className?: string }) {
-    const initial = (user.name ?? user.phone_number).trim().charAt(0).toUpperCase();
+    const initial = user.name.trim().charAt(0).toUpperCase();
 
     return (
         <span
@@ -164,7 +164,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             <Avatar user={user} />
                             <span className="flex min-w-0 flex-col gap-0.5">
                                 <span className="truncate text-base leading-[18px] font-semibold text-ink">
-                                    {user.name ?? user.phone_number}
+                                    {user.name}
                                 </span>
                                 <span className="text-sm leading-4 text-muted-foreground">
                                     {levelName(user.level)}
