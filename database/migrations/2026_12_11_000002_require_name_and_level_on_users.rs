@@ -1,6 +1,6 @@
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     // Accounts used to exist before onboarding was answered. A nameless one gets a placeholder, and a missing
     // level becomes the "Beginner" the app already showed for it.
     tx.query("UPDATE users SET name = 'Learner' WHERE name IS NULL")
