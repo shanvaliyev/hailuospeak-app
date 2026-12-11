@@ -3,11 +3,22 @@ use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
-use crate::models::{Lesson, LessonStatus};
+use crate::models::{Lesson, LessonStatus, Sentence};
 
 pub async fn store(mut lesson: Lesson) -> laravel::Result<Redirect> {
     if lesson.sentence_count == 0 {
         invalid!(lesson => "Add at least one sentence before publishing.");
+    }
+    if lesson.audio_path.is_none() {
+        invalid!(lesson => "Add the lesson audio before publishing.");
+    }
+    let untimed = lesson
+        .sentences()
+        .filter(Sentence::start_seconds.is_null() | Sentence::end_seconds.is_null())
+        .exists()
+        .await?;
+    if untimed {
+        invalid!(lesson => "Set a start and an end time on every sentence before publishing.");
     }
 
     update!(lesson {

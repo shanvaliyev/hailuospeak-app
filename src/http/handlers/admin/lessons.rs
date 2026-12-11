@@ -103,7 +103,7 @@ pub async fn create() -> laravel::Result<Page> {
 }
 
 pub async fn store(Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> {
-    check_timings(&form.sentences)?;
+    check_playback(&form, form.audio.is_some())?;
 
     let audio_path = store_audio(&form).await?;
     let lesson = db::transaction(async |_| {
@@ -158,7 +158,7 @@ pub async fn edit(lesson: Lesson) -> laravel::Result<Page> {
 }
 
 pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> {
-    check_timings(&form.sentences)?;
+    check_playback(&form, form.audio.is_some() || lesson.audio_path.is_some())?;
 
     let was = lesson.status;
     let replaced_audio = lesson.audio_path.clone();
@@ -222,18 +222,24 @@ pub async fn destroy(lesson: Lesson) -> laravel::Result<Redirect> {
     Ok(redirect!(index))
 }
 
-/// Learners play one sentence at a time out of the lesson's single recording, so a range must run forwards.
-fn check_timings(sentences: &[SentenceForm]) -> laravel::Result<()> {
+/// Learners play one sentence at a time out of the lesson's single recording, so a range must run forwards, and
+/// a live lesson needs the recording and a range for every sentence. A draft may wait for both.
+fn check_playback(form: &LessonForm, has_audio: bool) -> laravel::Result<()> {
+    let publishing = form.status == LessonStatus::Published;
     let mut errors = InvalidInput::new();
 
-    for (index, sentence) in sentences.iter().enumerate() {
-        if let (Some(start), Some(end)) = (sentence.start_seconds, sentence.end_seconds)
-            && end <= start
-        {
-            errors.add(
-                format!("sentences.{index}.end_seconds"),
-                "End time must be after the start time.",
-            );
+    if publishing && !has_audio {
+        errors.add("audio", "Add the lesson audio before publishing.");
+    }
+    for (index, sentence) in form.sentences.iter().enumerate() {
+        let problem = match (sentence.start_seconds, sentence.end_seconds) {
+            (Some(start), Some(end)) if end <= start => Some(("end_seconds", "End time must be after the start time.")),
+            (Some(_), Some(_)) => None,
+            _ if publishing => Some(("start_seconds", "Set a start and an end time before publishing.")),
+            _ => None,
+        };
+        if let Some((field, message)) = problem {
+            errors.add(format!("sentences.{index}.{field}"), message);
         }
     }
 
