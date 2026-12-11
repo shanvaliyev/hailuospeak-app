@@ -1,4 +1,3 @@
-pub mod audio;
 pub mod highlight;
 pub mod position;
 pub mod publication;
@@ -6,19 +5,20 @@ pub mod publication;
 use std::collections::HashMap;
 
 use laravel::db::{self, Json};
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::storage;
-use laravel::validation::invalid;
+use laravel::validation::{InvalidInput, invalid};
 use serde::Serialize;
 
-use crate::models::{Difficulty, Lesson, Recording, Sentence, Topic};
+use crate::models::{Collection, Difficulty, Lesson, LessonStatus, Recording, Sentence, Topic};
 
 #[laravel::input]
 pub struct SentenceForm {
     pub id: Option<i64>,
-    #[validate(required, max_length(500))]
+    #[validate(required.message("English text can't be blank."), max_length(500), label = "English text")]
     pub english_text: String,
     #[validate(max_length(500))]
     pub chinese_text: Option<String>,
@@ -33,17 +33,19 @@ pub struct SentenceForm {
     pub end_seconds: Option<f64>,
 }
 
+/// The whole editor in one multipart form, so a lesson, its sentences and its audio are saved together.
 #[laravel::input]
 #[validate(authenticated)]
 pub struct LessonForm {
-    #[validate(required, max_length(255))]
+    #[validate(required.message("Title can't be blank."), max_length(255))]
     pub title: String,
     #[validate(max_length(255))]
     pub chinese_title: Option<String>,
     #[validate(max_length(255))]
     pub description: Option<String>,
-    #[validate(required, exists(Topic::id))]
-    pub topic_id: i64,
+    /// A name no topic has yet creates the topic.
+    #[validate(required.message("Topic can't be blank."), max_length(60), label = "topic")]
+    pub topic_name: String,
     pub difficulty: Difficulty,
     #[validate(min_value(1), max_value(120))]
     pub duration_minutes: Option<i32>,
@@ -51,7 +53,14 @@ pub struct LessonForm {
     #[validate(max_items(8), each(required, max_length(40)))]
     pub training_focus: Vec<String>,
     #[serde(default)]
-    #[validate(max_items(200))]
+    pub highlighted: bool,
+    pub status: LessonStatus,
+    #[serde(default)]
+    pub collection_ids: Vec<i64>,
+    #[validate(mimes("audio/*", "video/mp4", "video/webm"), max_kilobytes(51200))]
+    pub audio: Option<UploadedFile>,
+    #[serde(default)]
+    #[validate(required.message("Add at least one sentence."), max_items(200))]
     pub sentences: Vec<SentenceForm>,
 }
 
@@ -81,19 +90,26 @@ pub async fn index() -> laravel::Result<Page> {
     Ok(inertia::render("Admin/Lessons/Index", props! { lessons }))
 }
 
-pub async fn create() -> Page {
-    inertia::render(
+pub async fn create() -> laravel::Result<Page> {
+    Ok(inertia::render(
         "Admin/Lessons/Edit",
-        props! { lesson => None::<Lesson>, sentences => Vec::<Sentence>::new() },
-    )
+        props! {
+            lesson => None::<Lesson>,
+            sentences => Vec::<Sentence>::new(),
+            collection_ids => Vec::<i64>::new(),
+            collections => collections().await?,
+        },
+    ))
 }
 
 pub async fn store(Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> {
-    let position = next_position(form.topic_id).await?;
+    check_timings(&form.sentences)?;
 
+    let audio_path = store_audio(&form).await?;
     let lesson = db::transaction(async |_| {
+        let topic = topic_named(&form.topic_name).await?;
         let lesson = create!(Lesson {
-            topic_id: form.topic_id,
+            topic: &topic,
             title: &form.title,
             chinese_title: &form.chinese_title,
             description: &form.description,
@@ -101,16 +117,24 @@ pub async fn store(Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> 
             duration_minutes: form.duration_minutes,
             sentence_count: form.sentences.len() as i32,
             training_focus: Json(form.training_focus.clone()),
-            position,
+            highlighted: form.highlighted,
+            status: form.status,
+            position: next_position(topic.id).await?,
+            audio_path: &audio_path,
         })
         .await?;
         save_sentences(&lesson, &form.sentences).await?;
+        lesson.collections().sync(existing(&form.collection_ids).await?).await?;
 
         Ok(lesson)
     })
     .await?;
 
-    inertia::flash("toast", "Lesson created as a draft.")?;
+    let saved = match lesson.status {
+        LessonStatus::Published => "Lesson published.",
+        LessonStatus::Draft => "Draft saved.",
+    };
+    inertia::flash("toast", saved)?;
 
     Ok(redirect!(edit, &lesson))
 }
@@ -118,6 +142,7 @@ pub async fn store(Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> 
 pub async fn edit(lesson: Lesson) -> laravel::Result<Page> {
     let sentences = lesson.sentences().order_by(Sentence::position).get().await?;
     let attempts_count = lesson.attempts().count().await?;
+    let collection_ids = lesson.collections().query().pluck(Collection::id).await?;
 
     Ok(inertia::render(
         "Admin/Lessons/Edit",
@@ -126,21 +151,31 @@ pub async fn edit(lesson: Lesson) -> laravel::Result<Page> {
             lesson,
             sentences,
             attempts_count,
+            collection_ids,
+            collections => collections().await?,
         },
     ))
 }
 
 pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> {
-    let position = if form.topic_id == lesson.topic_id {
-        lesson.position
-    } else {
-        next_position(form.topic_id).await?
-    };
+    check_timings(&form.sentences)?;
+
+    let was = lesson.status;
+    let replaced_audio = lesson.audio_path.clone();
+    let audio_path = store_audio(&form).await?;
 
     db::transaction(async |_| {
+        let topic = topic_named(&form.topic_name).await?;
+        let position = if topic.id == lesson.topic_id {
+            lesson.position
+        } else {
+            next_position(topic.id).await?
+        };
+
         save_sentences(&lesson, &form.sentences).await?;
+        lesson.collections().sync(existing(&form.collection_ids).await?).await?;
         update!(lesson {
-            topic_id: form.topic_id,
+            topic: &topic,
             title: &form.title,
             chinese_title: &form.chinese_title,
             description: &form.description,
@@ -148,13 +183,26 @@ pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> larav
             duration_minutes: form.duration_minutes,
             sentence_count: form.sentences.len() as i32,
             training_focus: Json(form.training_focus.clone()),
+            highlighted: form.highlighted,
+            status: form.status,
             position,
+            audio_path: audio_path.clone().or(lesson.audio_path.clone()),
         })
         .await
     })
     .await?;
 
-    inertia::flash("toast", "Lesson saved.")?;
+    if let (Some(_), Some(previous)) = (&audio_path, &replaced_audio) {
+        storage::disk("local")?.delete(previous).await?;
+    }
+
+    let saved = match (was, lesson.status) {
+        (LessonStatus::Draft, LessonStatus::Published) => "Lesson published.",
+        (LessonStatus::Published, LessonStatus::Draft) => "Moved to draft.",
+        (_, LessonStatus::Published) => "Changes saved.",
+        (_, LessonStatus::Draft) => "Draft saved.",
+    };
+    inertia::flash("toast", saved)?;
 
     Ok(Redirect::back())
 }
@@ -172,6 +220,49 @@ pub async fn destroy(lesson: Lesson) -> laravel::Result<Redirect> {
     inertia::flash("toast", "Lesson deleted.")?;
 
     Ok(redirect!(index))
+}
+
+/// Learners play one sentence at a time out of the lesson's single recording, so a range must run forwards.
+fn check_timings(sentences: &[SentenceForm]) -> laravel::Result<()> {
+    let mut errors = InvalidInput::new();
+
+    for (index, sentence) in sentences.iter().enumerate() {
+        if let (Some(start), Some(end)) = (sentence.start_seconds, sentence.end_seconds)
+            && end <= start
+        {
+            errors.add(
+                format!("sentences.{index}.end_seconds"),
+                "End time must be after the start time.",
+            );
+        }
+    }
+
+    if errors.is_empty() { Ok(()) } else { Err(errors.into()) }
+}
+
+async fn store_audio(form: &LessonForm) -> laravel::Result<Option<String>> {
+    match &form.audio {
+        Some(audio) => Ok(Some(audio.store("lessons").disk("local").await?)),
+        None => Ok(None),
+    }
+}
+
+async fn topic_named(name: &str) -> laravel::Result<Topic> {
+    let position = Topic::query().max(Topic::position).await?.unwrap_or(0) + 1;
+
+    Topic::first_or_create(Topic::name.eq(name), create!(Topic { position, .. })).await
+}
+
+/// Every collection, for the editor's checklist.
+async fn collections() -> laravel::Result<Vec<Collection>> {
+    Collection::query().order_by(Collection::position).get().await
+}
+
+async fn existing(collection_ids: &[i64]) -> laravel::Result<Vec<i64>> {
+    Collection::query()
+        .filter(Collection::id.is_in(collection_ids.to_vec()))
+        .pluck(Collection::id)
+        .await
 }
 
 async fn next_position(topic_id: i64) -> laravel::Result<i32> {

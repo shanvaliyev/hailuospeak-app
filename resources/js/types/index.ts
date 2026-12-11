@@ -81,6 +81,7 @@ export interface Lesson {
     highlighted: boolean;
     status: 'draft' | 'published';
     position: number;
+    updated_at: string;
 }
 
 export interface Sentence {

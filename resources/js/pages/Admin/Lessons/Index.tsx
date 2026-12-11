@@ -1,155 +1,788 @@
-import { Link, usePage } from '@inertiajs/react';
-import { Plus, Star } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+    Check,
+    CircleCheck,
+    CircleDashed,
+    EyeOff,
+    FileAudio,
+    FolderTree,
+    GripVertical,
+    MoreHorizontal,
+    Palette,
+    Pencil,
+    Plus,
+    Search,
+    Star,
+    Trash2,
+    X,
+} from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 
-import { DeleteButton, MoveButtons, PageHeader, StatusBadge, byTopic, reposition, toggle } from '@/components/admin';
-import { IconTile, LevelBadge } from '@/components/catalog';
+import {
+    ConfirmDialog,
+    type Confirmation,
+    Field,
+    StatusBadge,
+    TopicMark,
+    shortDate,
+    toastErrors,
+    toggle,
+} from '@/components/admin';
+import { LevelBadge, TOPIC_ICONS } from '@/components/catalog';
+import { Segmented } from '@/components/segmented';
+import { GRIP, SortableList, SortableRow, type SortableRowState } from '@/components/sortable-list';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
+import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { plural } from '@/lib/format';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
-import type { Lesson } from '@/types';
+import type { Lesson, Tint, Topic } from '@/types';
 
 type LessonRow = Lesson & { attempts_count: number; has_audio: boolean };
 
-function Row({ lesson, index, count }: { lesson: LessonRow; index: number; count: number }) {
-    const url = `/admin/lessons/${lesson.id}`;
-    const published = lesson.status === 'published';
+type StatusFilter = 'all' | 'published' | 'draft';
+
+type Counts = { total: number; published: number };
+
+const TINTS: Tint[] = ['blue', 'green', 'pink', 'gray'];
+
+function liveDraftLabel({ total, published }: Counts): string {
+    const drafts = total - published;
+    if (total === 0) {
+        return 'No lessons yet';
+    }
+
+    return `${published} live${drafts > 0 ? ` · ${drafts} draft${drafts === 1 ? '' : 's'}` : ''}`;
+}
+
+/** What learners see beside a topic's name: its description, icon and colour. Its name is edited in place. */
+function TopicLook({ topic, onSaved }: { topic: Topic; onSaved: () => void }) {
+    const form = useForm({ description: topic.description ?? '', icon: topic.icon, tint: topic.tint });
+    const chosen = 'data-[state=on]:border-foreground data-[state=on]:ring-1 data-[state=on]:ring-foreground';
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        form.transform((data) => ({ ...data, name: topic.name }));
+        form.put(`/admin/topics/${topic.id}`, { preserveScroll: true, onSuccess: onSaved });
+    }
 
     return (
-        <TableRow>
-            <TableCell className="whitespace-normal">
-                <Link href={`${url}/edit`} className="flex flex-col gap-0.5">
-                    <span className="text-base font-semibold text-ink">{lesson.title}</span>
-                    {lesson.chinese_title && (
-                        <span className="text-sm text-muted-foreground">{lesson.chinese_title}</span>
-                    )}
-                </Link>
-            </TableCell>
-            <TableCell>
-                <LevelBadge>{lesson.difficulty}</LevelBadge>
-            </TableCell>
-            <TableCell>{lesson.sentence_count}</TableCell>
-            <TableCell className={cn(!lesson.has_audio && 'text-muted-foreground')}>
-                {lesson.has_audio ? 'Yes' : 'No'}
-            </TableCell>
-            <TableCell>{lesson.attempts_count.toLocaleString('en')}</TableCell>
-            <TableCell>
-                <StatusBadge status={lesson.status} />
-            </TableCell>
-            <TableCell>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-pressed={lesson.highlighted}
-                    aria-label={`Highlight ${lesson.title} as trending`}
-                    title={lesson.highlighted ? 'Trending on the home page' : 'Not highlighted'}
-                    onClick={() => toggle(`${url}/highlight`, !lesson.highlighted)}
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+            <Field label="Description" error={form.errors.description}>
+                <Textarea
+                    value={form.data.description}
+                    aria-invalid={form.errors.description !== undefined}
+                    onChange={(event) => form.setData('description', event.target.value)}
+                    className="bg-background"
+                />
+            </Field>
+            <Field label="Icon" error={form.errors.icon}>
+                <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    spacing={1}
+                    value={form.data.icon}
+                    onValueChange={(icon) => icon && form.setData('icon', icon)}
+                    aria-label="Icon"
+                    className="flex-wrap"
                 >
-                    <Star className={lesson.highlighted ? 'fill-weak text-weak' : 'text-muted-foreground'} />
+                    {Object.entries(TOPIC_ICONS).map(([name, Icon]) => (
+                        <ToggleGroupItem key={name} value={name} aria-label={name} title={name} className={chosen}>
+                            <Icon />
+                        </ToggleGroupItem>
+                    ))}
+                </ToggleGroup>
+            </Field>
+            <Field label="Colour" error={form.errors.tint}>
+                <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    spacing={1}
+                    value={form.data.tint}
+                    onValueChange={(tint) => tint && form.setData('tint', tint as Tint)}
+                    aria-label="Colour"
+                    className="flex-wrap"
+                >
+                    {TINTS.map((tint) => (
+                        <ToggleGroupItem key={tint} value={tint} className={cn(chosen, 'capitalize')}>
+                            <span
+                                className={`tint-${tint} size-4 rounded-full border border-(--tint-ink) bg-(--tint)`}
+                            />
+                            {tint}
+                        </ToggleGroupItem>
+                    ))}
+                </ToggleGroup>
+            </Field>
+            <DialogFooter>
+                <Button type="submit" disabled={form.processing}>
+                    Save
                 </Button>
-            </TableCell>
-            <TableCell>
-                <div className="flex items-center justify-end gap-1">
-                    <MoveButtons name={lesson.title} index={index} count={count} onMove={(to) => reposition(url, to)} />
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={`${url}/edit`}>Edit</Link>
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-[84px]"
-                        onClick={() => toggle(`${url}/publication`, !published)}
-                    >
-                        {published ? 'Unpublish' : 'Publish'}
-                    </Button>
-                    <DeleteButton
-                        url={url}
-                        name={lesson.title}
-                        description="The lesson and its sentences are removed for good. A lesson learners have practised can only be unpublished."
-                    />
-                </div>
-            </TableCell>
-        </TableRow>
+            </DialogFooter>
+        </form>
     );
 }
 
-export default function Index({ lessons }: { lessons: LessonRow[] }) {
+export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) {
     const { topics } = usePage().props;
-    const published = lessons.filter((lesson) => lesson.status === 'published').length;
+    // Learners meet lessons topic by topic, so the library lists them the same way.
+    const lessons = topics.flatMap((topic) => unordered.filter((lesson) => lesson.topic_id === topic.id));
+
+    const [topicId, setTopicId] = useState<number | null>(null);
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+    const [query, setQuery] = useState('');
+    const [addingTopic, setAddingTopic] = useState(false);
+    const [newTopic, setNewTopic] = useState('');
+    const [renaming, setRenaming] = useState(false);
+    const [renameValue, setRenameValue] = useState('');
+    const [editingLook, setEditingLook] = useState(false);
+    const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+
+    // A topic deleted from under the selection falls back to every lesson.
+    const selected = topics.find((topic) => topic.id === topicId) ?? null;
+
+    const counts = new Map<number, Counts>();
+    for (const lesson of lessons) {
+        const count = counts.get(lesson.topic_id) ?? { total: 0, published: 0 };
+        count.total += 1;
+        count.published += lesson.status === 'published' ? 1 : 0;
+        counts.set(lesson.topic_id, count);
+    }
+    const countsFor = (topic: Topic): Counts => counts.get(topic.id) ?? { total: 0, published: 0 };
+
+    const scoped = selected ? lessons.filter((lesson) => lesson.topic_id === selected.id) : lessons;
+    const publishedCount = scoped.filter((lesson) => lesson.status === 'published').length;
+    const visible = scoped.filter((lesson) => {
+        if (statusFilter !== 'all' && lesson.status !== statusFilter) {
+            return false;
+        }
+
+        const topic = topics.find((topic) => topic.id === lesson.topic_id);
+
+        return `${lesson.title} ${lesson.chinese_title ?? ''} ${topic?.name ?? ''}`
+            .toLowerCase()
+            .includes(query.toLowerCase());
+    });
+
+    const tabs: { key: StatusFilter; label: string; count: number }[] = [
+        { key: 'all', label: 'All', count: scoped.length },
+        { key: 'published', label: 'Live', count: publishedCount },
+        { key: 'draft', label: 'Drafts', count: scoped.length - publishedCount },
+    ];
+
+    // A lesson's place is its place within its topic, and dragging only makes sense while every row of it shows.
+    const reorderable = selected !== null && statusFilter === 'all' && query === '';
+    const columnCount = 7 + (selected ? 0 : 1) + (reorderable ? 1 : 0);
+    const newLessonHref = selected ? `/admin/lessons/create?topic=${selected.id}` : '/admin/lessons/create';
+
+    function select(id: number | null) {
+        setTopicId(id);
+        setRenaming(false);
+    }
+
+    function createTopic(event: FormEvent) {
+        event.preventDefault();
+        router.post(
+            '/admin/topics',
+            { name: newTopic.trim(), icon: 'book', tint: 'blue' },
+            {
+                preserveScroll: true,
+                onError: toastErrors,
+                onSuccess: () => {
+                    setNewTopic('');
+                    setAddingTopic(false);
+                },
+            },
+        );
+    }
+
+    function rename(event: FormEvent) {
+        event.preventDefault();
+        if (!selected) {
+            return;
+        }
+
+        router.put(
+            `/admin/topics/${selected.id}`,
+            { name: renameValue.trim(), description: selected.description, icon: selected.icon, tint: selected.tint },
+            { preserveScroll: true, onError: toastErrors, onSuccess: () => setRenaming(false) },
+        );
+    }
+
+    function unpublishTopic(topic: Topic) {
+        const live = countsFor(topic).published;
+
+        setConfirmation({
+            title: `Unpublish “${topic.name}”?`,
+            description: `All ${live} live lesson${live === 1 ? '' : 's'} go back to draft, so learners find the topic empty until a lesson goes live again.`,
+            confirmLabel: 'Unpublish all',
+            onConfirm: () =>
+                router.delete(`/admin/topics/${topic.id}/publication`, { preserveScroll: true, onError: toastErrors }),
+        });
+    }
+
+    function destroyTopic(topic: Topic) {
+        setConfirmation({
+            title: `Delete topic “${topic.name}”?`,
+            description: 'This cannot be undone.',
+            confirmLabel: 'Delete',
+            destructive: true,
+            onConfirm: () => router.delete(`/admin/topics/${topic.id}`, { preserveScroll: true, onError: toastErrors }),
+        });
+    }
+
+    function destroyLesson(lesson: LessonRow) {
+        setConfirmation({
+            title: `Delete “${lesson.title}”?`,
+            description: 'This cannot be undone.',
+            confirmLabel: 'Delete',
+            destructive: true,
+            onConfirm: () =>
+                router.delete(`/admin/lessons/${lesson.id}`, { preserveScroll: true, onError: toastErrors }),
+        });
+    }
+
+    function lessonRow(lesson: LessonRow, sortable: SortableRowState | null) {
+        const url = `/admin/lessons/${lesson.id}`;
+        const topic = topics.find((topic) => topic.id === lesson.topic_id);
+        const published = lesson.status === 'published';
+
+        return (
+            <TableRow
+                key={lesson.id}
+                ref={sortable?.ref}
+                style={sortable?.style}
+                onClick={() => router.visit(`${url}/edit`)}
+                className={cn('group cursor-pointer', sortable?.isDragging && 'relative z-10 bg-background shadow-lg')}
+            >
+                {sortable && (
+                    <TableCell className="px-2 py-3" onClick={(event) => event.stopPropagation()}>
+                        <button
+                            type="button"
+                            {...sortable.handleProps}
+                            aria-label={`Drag to reorder ${lesson.title}`}
+                            title={`Drag to reorder — learners see ${topic?.name} lessons in this order`}
+                            className={GRIP}
+                        >
+                            <GripVertical className="size-3.5" />
+                        </button>
+                    </TableCell>
+                )}
+                <TableCell className="max-w-72 px-4 py-3">
+                    <div className="flex flex-col gap-0.5">
+                        <Link
+                            href={`${url}/edit`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="truncate text-base font-semibold text-ink"
+                        >
+                            {lesson.title}
+                        </Link>
+                        {lesson.chinese_title && (
+                            <span className="truncate text-xs text-muted-foreground">{lesson.chinese_title}</span>
+                        )}
+                    </div>
+                </TableCell>
+                {!selected && (
+                    <TableCell className="px-4 py-3 text-xs text-muted-foreground">
+                        {topic && (
+                            <span className="inline-flex items-center gap-1.5">
+                                <TopicMark topic={topic} />
+                                {topic.name}
+                            </span>
+                        )}
+                    </TableCell>
+                )}
+                <TableCell className="px-4 py-3">
+                    <LevelBadge>{lesson.difficulty}</LevelBadge>
+                </TableCell>
+                <TableCell className="px-4 py-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                        {lesson.sentence_count}
+                        {lesson.has_audio ? (
+                            <FileAudio className="size-3.5 text-muted-foreground/70" aria-label="Has audio" />
+                        ) : (
+                            <span className="rounded bg-destructive/10 px-1 py-px text-[10px] font-medium text-destructive">
+                                no audio
+                            </span>
+                        )}
+                    </span>
+                </TableCell>
+                <TableCell className="px-4 py-3 text-center">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-pressed={lesson.highlighted}
+                        aria-label={`Feature ${lesson.title} on home`}
+                        title={
+                            lesson.highlighted
+                                ? 'Featured on home — click to remove'
+                                : 'Feature in the trending row on home'
+                        }
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            toggle(`${url}/highlight`, !lesson.highlighted);
+                        }}
+                        className="rounded-full"
+                    >
+                        <Star
+                            className={cn(
+                                'size-4 transition-colors',
+                                lesson.highlighted
+                                    ? 'fill-weak text-weak'
+                                    : 'text-muted-foreground/40 group-hover:text-muted-foreground/70',
+                            )}
+                        />
+                    </Button>
+                </TableCell>
+                <TableCell className="px-4 py-3">
+                    <StatusBadge status={lesson.status} />
+                </TableCell>
+                <TableCell className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
+                    {shortDate(lesson.updated_at)}
+                </TableCell>
+                <TableCell className="px-2 py-3" onClick={(event) => event.stopPropagation()}>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={`Actions for ${lesson.title}`}
+                            >
+                                <MoreHorizontal />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-44">
+                            <DropdownMenuItem onClick={() => router.visit(`${url}/edit`)}>
+                                <Pencil className="size-3.5" />
+                                Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => toggle(`${url}/publication`, !published)}>
+                                {published ? (
+                                    <CircleDashed className="size-3.5" />
+                                ) : (
+                                    <CircleCheck className="size-3.5" />
+                                )}
+                                {published ? 'Unpublish' : 'Publish'}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                variant="destructive"
+                                disabled={lesson.attempts_count > 0}
+                                onClick={() => destroyLesson(lesson)}
+                            >
+                                <Trash2 className="size-3.5" />
+                                {lesson.attempts_count > 0 ? 'Has attempts — locked' : 'Delete'}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </TableCell>
+            </TableRow>
+        );
+    }
+
+    const treeItem =
+        'flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors';
 
     return (
-        <div className="flex flex-col gap-8">
-            <PageHeader title="Lessons" note={`${plural(lessons.length, 'lesson')} · ${published} published`}>
-                <Button asChild>
-                    <Link href="/admin/lessons/create">
-                        <Plus />
+        <div className="flex flex-col">
+            <Head title="Studio · Library" />
+            <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+
+            <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-8 backdrop-blur">
+                <h1 className="font-display text-md font-bold tracking-tight text-ink">
+                    Library{' '}
+                    <span className="font-sans text-sm font-normal text-muted-foreground">
+                        · {lessons.length} lessons
+                    </span>
+                </h1>
+                <Button size="sm" asChild>
+                    <Link href={newLessonHref}>
+                        <Plus data-icon="inline-start" />
                         New lesson
                     </Link>
                 </Button>
-            </PageHeader>
+            </header>
 
-            {topics.length === 0 && (
-                <p className="text-base text-muted-foreground">
-                    Lessons are grouped by topic.{' '}
-                    <Link href="/admin/topics" className="font-semibold text-ink underline underline-offset-4">
-                        Add a topic
-                    </Link>{' '}
-                    first.
-                </p>
-            )}
+            <div className="grid grid-cols-[240px_minmax(0,1fr)] items-start">
+                <aside className="sticky top-14 flex max-h-[calc(100vh-3.5rem)] flex-col gap-1 self-start overflow-y-auto border-r px-3 py-4">
+                    <button
+                        type="button"
+                        onClick={() => select(null)}
+                        className={cn(
+                            treeItem,
+                            selected
+                                ? 'font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                                : 'bg-muted font-semibold text-foreground',
+                        )}
+                    >
+                        All lessons
+                        <span className="text-xs text-muted-foreground tabular-nums">{lessons.length}</span>
+                    </button>
 
-            {byTopic(topics, lessons).map(({ topic, lessons: rows }) => (
-                <section key={topic.id} className="flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                        <IconTile icon={topic.icon} tint={topic.tint} className="size-9 rounded-[10px]" />
-                        <h2 className="font-display text-md font-bold text-ink">{topic.name}</h2>
-                        <span className="text-sm text-muted-foreground">{plural(rows.length, 'lesson')}</span>
+                    <SortableList items={topics.map((topic) => topic.id)} url={(id) => `/admin/topics/${id}`}>
+                        {(orderedIds) => (
+                            <div className="flex flex-col gap-1">
+                                {orderedIds
+                                    .map((id) => topics.find((topic) => topic.id === id))
+                                    .filter((topic) => topic !== undefined)
+                                    .map((topic) => {
+                                        const active = selected?.id === topic.id;
+
+                                        return (
+                                            <SortableRow key={topic.id} id={topic.id}>
+                                                {({ ref, style, handleProps, isDragging }) => (
+                                                    <div
+                                                        ref={ref}
+                                                        style={style}
+                                                        className={cn(
+                                                            'group relative flex items-center rounded-lg transition-colors',
+                                                            active ? 'bg-muted' : 'hover:bg-muted/60',
+                                                            isDragging && 'z-10 bg-background shadow-lg',
+                                                        )}
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => select(topic.id)}
+                                                            className={cn(
+                                                                'flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-2.5 pl-2.5 text-left text-sm',
+                                                                active
+                                                                    ? 'font-semibold text-foreground'
+                                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                                            )}
+                                                        >
+                                                            <TopicMark topic={topic} />
+                                                            <span className="min-w-0 flex-1 truncate">
+                                                                {topic.name}
+                                                            </span>
+                                                            <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums transition-opacity group-hover:opacity-0">
+                                                                {countsFor(topic).total}
+                                                            </span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            {...handleProps}
+                                                            aria-label={`Drag to reorder ${topic.name}`}
+                                                            title="Drag to reorder — learners see topics in this order"
+                                                            className={cn(GRIP, 'absolute right-1.5')}
+                                                        >
+                                                            <GripVertical className="size-3.5" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </SortableRow>
+                                        );
+                                    })}
+                            </div>
+                        )}
+                    </SortableList>
+
+                    <div className="pt-2">
+                        {addingTopic ? (
+                            <form onSubmit={createTopic} className="flex items-center gap-1.5">
+                                <Input
+                                    autoFocus
+                                    value={newTopic}
+                                    onChange={(event) => setNewTopic(event.target.value)}
+                                    placeholder="New topic"
+                                    aria-label="New topic"
+                                    className="h-8"
+                                />
+                                <Button
+                                    type="submit"
+                                    size="icon-sm"
+                                    variant="outline"
+                                    aria-label="Add topic"
+                                    disabled={!newTopic.trim()}
+                                >
+                                    <Check className="size-3.5" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    aria-label="Cancel"
+                                    onClick={() => {
+                                        setAddingTopic(false);
+                                        setNewTopic('');
+                                    }}
+                                >
+                                    <X className="size-3.5" />
+                                </Button>
+                            </form>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={() => setAddingTopic(true)}
+                                className="rounded-full text-muted-foreground"
+                            >
+                                <Plus data-icon="inline-start" />
+                                New topic
+                            </Button>
+                        )}
                     </div>
-                    {rows.length === 0 ? (
-                        <p className="rounded-[14px] border border-dashed border-line px-4 py-5 text-sm text-muted-foreground">
-                            No lessons in this topic yet.
-                        </p>
+                </aside>
+
+                <div className="flex min-w-0 flex-col gap-4 px-8 py-6">
+                    {selected && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-card px-4 py-3">
+                            {renaming ? (
+                                <form onSubmit={rename} className="flex flex-1 items-center gap-2">
+                                    <Input
+                                        autoFocus
+                                        value={renameValue}
+                                        onChange={(event) => setRenameValue(event.target.value)}
+                                        aria-label="Topic name"
+                                        className="h-8 max-w-xs"
+                                    />
+                                    <Button
+                                        type="submit"
+                                        size="icon-sm"
+                                        variant="outline"
+                                        aria-label="Save name"
+                                        disabled={!renameValue.trim()}
+                                    >
+                                        <Check className="size-3.5" />
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="icon-sm"
+                                        variant="ghost"
+                                        aria-label="Cancel rename"
+                                        onClick={() => setRenaming(false)}
+                                    >
+                                        <X className="size-3.5" />
+                                    </Button>
+                                </form>
+                            ) : (
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <TopicMark topic={selected} className="size-4" />
+                                    <h2 className="truncate font-display text-md font-bold tracking-tight text-ink">
+                                        {selected.name}
+                                    </h2>
+                                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                                        {liveDraftLabel(countsFor(selected))}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-xs"
+                                        onClick={() => {
+                                            setRenameValue(selected.name);
+                                            setRenaming(true);
+                                        }}
+                                        aria-label={`Rename ${selected.name}`}
+                                        className="rounded-full text-muted-foreground/60"
+                                    >
+                                        <Pencil className="size-3" />
+                                    </Button>
+                                </div>
+                            )}
+
+                            <div className="flex shrink-0 items-center gap-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => setEditingLook(true)}
+                                    title="Icon, colour and description"
+                                    aria-label={`Icon, colour and description of ${selected.name}`}
+                                    className="shrink-0 rounded-full text-muted-foreground"
+                                >
+                                    <Palette className="size-3.5" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => unpublishTopic(selected)}
+                                    disabled={countsFor(selected).published === 0}
+                                    title={
+                                        countsFor(selected).published === 0
+                                            ? 'This topic has no live lessons'
+                                            : 'Unpublish all lessons in this topic'
+                                    }
+                                    aria-label={`Unpublish all lessons in ${selected.name}`}
+                                    className="shrink-0 rounded-full text-muted-foreground disabled:opacity-30"
+                                >
+                                    <EyeOff className="size-3.5" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => destroyTopic(selected)}
+                                    disabled={countsFor(selected).total > 0}
+                                    title={
+                                        countsFor(selected).total > 0
+                                            ? 'This topic still has lessons and can’t be deleted'
+                                            : 'Delete topic'
+                                    }
+                                    aria-label={`Delete ${selected.name}`}
+                                    className="shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"
+                                >
+                                    <Trash2 className="size-3.5" />
+                                </Button>
+                            </div>
+
+                            <Dialog open={editingLook} onOpenChange={setEditingLook}>
+                                <DialogContent className="sm:max-w-md">
+                                    <DialogHeader>
+                                        <DialogTitle>{selected.name}</DialogTitle>
+                                        <DialogDescription>
+                                            Learners browse lessons by topic. The icon and colour mark its lessons.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <TopicLook topic={selected} onSaved={() => setEditingLook(false)} />
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Segmented
+                            label="Status"
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={tabs.map((tab) => ({
+                                value: tab.key,
+                                label: (
+                                    <>
+                                        {tab.label}
+                                        <span className="font-normal tabular-nums opacity-60">{tab.count}</span>
+                                    </>
+                                ),
+                            }))}
+                        />
+
+                        <InputGroup className="w-56">
+                            <InputGroupAddon>
+                                <Search className="size-3.5 text-muted-foreground/60" />
+                            </InputGroupAddon>
+                            <InputGroupInput
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder={selected ? `Search in ${selected.name}` : 'Search lessons'}
+                                aria-label="Search lessons"
+                                className="text-xs"
+                            />
+                        </InputGroup>
+                    </div>
+
+                    {scoped.length === 0 ? (
+                        <Empty className="rounded-[14px] border border-line py-16">
+                            <EmptyHeader>
+                                <EmptyMedia>
+                                    <FolderTree className="size-6 text-muted-foreground/50" />
+                                </EmptyMedia>
+                                <EmptyDescription>
+                                    {selected
+                                        ? `No lessons in “${selected.name}” yet.`
+                                        : 'No lessons yet. Create the first one to start your library.'}
+                                </EmptyDescription>
+                            </EmptyHeader>
+                            <EmptyContent>
+                                <Button size="sm" asChild>
+                                    <Link href={newLessonHref}>
+                                        <Plus data-icon="inline-start" />
+                                        New lesson
+                                    </Link>
+                                </Button>
+                            </EmptyContent>
+                        </Empty>
                     ) : (
-                        <div className="rounded-[14px] border border-line px-2">
-                            <Table className="min-w-[940px] table-fixed">
+                        <div className="overflow-hidden rounded-[14px] border border-line">
+                            <Table>
                                 <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead className="font-semibold text-muted-foreground">Lesson</TableHead>
-                                        <TableHead className="w-16 font-semibold text-muted-foreground">
+                                    <TableRow className="bg-muted/40 hover:bg-muted/40">
+                                        {reorderable && <TableHead className="w-8 px-2" />}
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                            Lesson
+                                        </TableHead>
+                                        {!selected && (
+                                            <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                                Topic
+                                            </TableHead>
+                                        )}
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
                                             Level
                                         </TableHead>
-                                        <TableHead className="w-24 font-semibold text-muted-foreground">
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
                                             Sentences
                                         </TableHead>
-                                        <TableHead className="w-16 font-semibold text-muted-foreground">
-                                            Audio
+                                        <TableHead
+                                            className="px-4 text-center text-xs font-semibold text-muted-foreground"
+                                            title="Featured in the trending row on the home page"
+                                        >
+                                            Featured
                                         </TableHead>
-                                        <TableHead className="w-24 font-semibold text-muted-foreground">
-                                            Attempts
-                                        </TableHead>
-                                        <TableHead className="w-28 font-semibold text-muted-foreground">
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
                                             Status
                                         </TableHead>
-                                        <TableHead className="w-20 font-semibold text-muted-foreground">
-                                            Trending
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                            Updated
                                         </TableHead>
-                                        <TableHead className="w-[260px]">
-                                            <span className="sr-only">Actions</span>
-                                        </TableHead>
+                                        <TableHead className="w-10 px-2" />
                                     </TableRow>
                                 </TableHeader>
-                                <TableBody>
-                                    {rows.map((lesson, index) => (
-                                        <Row key={lesson.id} lesson={lesson} index={index} count={rows.length} />
-                                    ))}
-                                </TableBody>
+                                {reorderable ? (
+                                    <SortableList
+                                        items={scoped.map((lesson) => lesson.id)}
+                                        url={(id) => `/admin/lessons/${id}`}
+                                    >
+                                        {(orderedIds) => (
+                                            <TableBody>
+                                                {orderedIds
+                                                    .map((id) => scoped.find((lesson) => lesson.id === id))
+                                                    .filter((lesson) => lesson !== undefined)
+                                                    .map((lesson) => (
+                                                        <SortableRow key={lesson.id} id={lesson.id}>
+                                                            {(sortable) => lessonRow(lesson, sortable)}
+                                                        </SortableRow>
+                                                    ))}
+                                            </TableBody>
+                                        )}
+                                    </SortableList>
+                                ) : (
+                                    <TableBody>
+                                        {visible.map((lesson) => lessonRow(lesson, null))}
+                                        {visible.length === 0 && (
+                                            <TableRow>
+                                                <TableCell
+                                                    colSpan={columnCount}
+                                                    className="px-4 py-12 text-center text-sm whitespace-normal text-muted-foreground"
+                                                >
+                                                    No lessons match these filters.
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                )}
                             </Table>
                         </div>
                     )}
-                </section>
-            ))}
+                </div>
+            </div>
         </div>
     );
 }

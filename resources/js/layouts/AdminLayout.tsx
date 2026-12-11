@@ -1,55 +1,71 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Logo } from '@/components/brand';
+import { LogoMark } from '@/components/brand';
 import { cn } from '@/lib/utils';
 
-const TABS = [
-    { label: 'Lessons', href: '/admin/lessons' },
-    { label: 'Topics', href: '/admin/topics' },
-    { label: 'Collections', href: '/admin/collections' },
+const NAV = [
+    { href: '/admin/lessons', label: 'Library', icon: BookOpen },
+    { href: '/admin/collections', label: 'Collections', icon: Layers },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-    const { url } = usePage();
+    const page = usePage();
+    const path = page.url.split('?')[0];
+    const { toast } = page.flash;
 
     return (
-        <div className="min-h-svh bg-white">
-            <header className="border-b border-line">
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4">
-                    <Link href="/admin/lessons" className="flex items-center gap-3">
-                        <Logo />
-                        <span className="rounded-[6px] bg-ink px-2 py-1 text-xs font-bold tracking-wide text-white uppercase">
-                            Admin
-                        </span>
-                    </Link>
-                    <nav className="flex grow items-center gap-1" aria-label="Admin">
-                        {TABS.map((tab) => {
-                            const active = url.startsWith(tab.href);
+        <div className="flex h-screen overflow-hidden bg-white">
+            <aside className="flex w-52 shrink-0 flex-col border-r border-line bg-white">
+                <div className="flex h-14 shrink-0 items-center gap-2 px-5">
+                    <LogoMark className="size-7 shrink-0" />
+                    <span className="font-display text-md font-black tracking-tight text-ink">Studio</span>
+                </div>
 
-                            return (
-                                <Link
-                                    key={tab.href}
-                                    href={tab.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={cn(
-                                        'rounded-[10px] px-3.5 py-2 text-base font-medium text-ink',
-                                        active ? 'bg-ink font-semibold text-white' : 'hover:bg-surface',
-                                    )}
-                                >
-                                    {tab.label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                    <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pt-2" aria-label="Studio">
+                    {NAV.map((item) => {
+                        const active = path.startsWith(item.href);
+
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-base leading-[18px] font-medium text-ink transition-colors',
+                                    active ? 'bg-ink font-semibold text-white' : 'hover:bg-surface',
+                                )}
+                            >
+                                <item.icon className={cn('size-[18px] shrink-0', active && 'text-primary')} />
+                                {item.label}
+                            </Link>
+                        );
+                    })}
+                </nav>
+
+                <div className="shrink-0 border-t border-line px-3 py-3">
+                    <Link
+                        href="/"
+                        className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface hover:text-ink"
+                    >
                         <ArrowLeft className="size-4" />
-                        Back to the app
+                        Back to app
                     </Link>
                 </div>
-            </header>
-            <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+            </aside>
+
+            <main className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
+                {typeof toast === 'string' && (
+                    <div
+                        role="status"
+                        className="flex h-9 shrink-0 items-center justify-center bg-primary-soft px-6 text-sm font-semibold text-primary-strong"
+                    >
+                        {toast}
+                    </div>
+                )}
+                {children}
+            </main>
         </div>
     );
 }

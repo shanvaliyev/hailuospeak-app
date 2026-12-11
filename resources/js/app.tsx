@@ -32,7 +32,8 @@ void createInertiaApp({
 if (typeof document !== 'undefined') {
     router.on('flash', (event) => {
         const message = event.detail.flash.toast;
-        if (typeof message === 'string') {
+        // The admin Studio shows what was flashed in a bar of its own.
+        if (typeof message === 'string' && !window.location.pathname.startsWith('/admin')) {
             toast(message);
         }
     });

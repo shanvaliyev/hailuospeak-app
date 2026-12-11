@@ -1,70 +1,165 @@
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { GripVertical, Layers, Plus } from 'lucide-react';
 
-import { type Collection, DeleteButton, MoveButtons, PageHeader, reposition } from '@/components/admin';
+import { type Collection, shortDate } from '@/components/admin';
+import { GRIP, SortableList, SortableRow } from '@/components/sortable-list';
 import { Button } from '@/components/ui/button';
-import { plural } from '@/lib/format';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
-type CollectionRow = Collection & { lessons_count: number };
+type CollectionRow = Collection & { lessons_count: number; published_count: number; updated_at: string };
 
 export default function Index({ collections }: { collections: CollectionRow[] }) {
+    const newCollection = (
+        <Button size="sm" asChild>
+            <Link href="/admin/collections/create">
+                <Plus data-icon="inline-start" />
+                New collection
+            </Link>
+        </Button>
+    );
+
     return (
-        <div className="flex flex-col gap-8">
-            <PageHeader title="Collections" note="Sets of lessons, listed in the order learners see them.">
-                <Button asChild>
-                    <Link href="/admin/collections/create">
-                        <Plus />
-                        New collection
-                    </Link>
-                </Button>
-            </PageHeader>
+        <div className="flex flex-col">
+            <Head title="Studio · Collections" />
 
-            {collections.length === 0 ? (
-                <p className="rounded-[14px] border border-dashed border-line px-4 py-5 text-sm text-muted-foreground">
-                    No collections yet.
+            <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-8">
+                <h1 className="font-display text-md font-bold tracking-tight text-ink">
+                    Collections{' '}
+                    <span className="font-sans text-sm font-normal text-muted-foreground">· {collections.length}</span>
+                </h1>
+                {newCollection}
+            </header>
+
+            <div className="flex flex-col gap-4 px-8 py-6">
+                <p className="text-xs text-muted-foreground">
+                    Collections group lessons for learners, in the order shown here — drag a row to reorder. A
+                    collection only appears once it contains at least one live lesson.
                 </p>
-            ) : (
-                <ul className="flex flex-col rounded-[14px] border border-line">
-                    {collections.map((collection, index) => {
-                        const url = `/admin/collections/${collection.id}`;
 
-                        return (
-                            <li
-                                key={collection.id}
-                                className="flex items-center gap-4 border-b border-line p-4 last:border-b-0"
+                {collections.length === 0 ? (
+                    <Empty className="rounded-[14px] border border-line py-16">
+                        <EmptyHeader>
+                            <EmptyMedia>
+                                <Layers className="size-6 text-muted-foreground/50" />
+                            </EmptyMedia>
+                            <EmptyDescription>No collections yet. Create one to curate lessons.</EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>{newCollection}</EmptyContent>
+                    </Empty>
+                ) : (
+                    <div className="overflow-hidden rounded-[14px] border border-line">
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                                    <TableHead className="w-8 px-2" />
+                                    <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                        Collection
+                                    </TableHead>
+                                    <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                        Lessons
+                                    </TableHead>
+                                    <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                        Visible to learners
+                                    </TableHead>
+                                    <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                        Updated
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <SortableList
+                                items={collections.map((collection) => collection.id)}
+                                url={(id) => `/admin/collections/${id}`}
                             >
-                                <Link href={`${url}/edit`} className="flex min-w-0 grow flex-col gap-0.5">
-                                    <span className="text-base font-semibold text-ink">{collection.name}</span>
-                                    {collection.description && (
-                                        <span className="truncate text-sm text-muted-foreground">
-                                            {collection.description}
-                                        </span>
-                                    )}
-                                </Link>
-                                <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">
-                                    {plural(collection.lessons_count, 'lesson')}
-                                </span>
-                                <div className="flex shrink-0 items-center gap-1">
-                                    <MoveButtons
-                                        name={collection.name}
-                                        index={index}
-                                        count={collections.length}
-                                        onMove={(to) => reposition(url, to)}
-                                    />
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={`${url}/edit`}>Edit</Link>
-                                    </Button>
-                                    <DeleteButton
-                                        url={url}
-                                        name={collection.name}
-                                        description="The collection is removed for good. Its lessons stay in the catalogue."
-                                    />
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
+                                {(orderedIds) => (
+                                    <TableBody>
+                                        {orderedIds
+                                            .map((id) => collections.find((collection) => collection.id === id))
+                                            .filter((collection) => collection !== undefined)
+                                            .map((collection) => {
+                                                const url = `/admin/collections/${collection.id}/edit`;
+                                                const drafts = collection.lessons_count - collection.published_count;
+
+                                                return (
+                                                    <SortableRow key={collection.id} id={collection.id}>
+                                                        {({ ref, style, handleProps, isDragging }) => (
+                                                            <TableRow
+                                                                ref={ref}
+                                                                style={style}
+                                                                onClick={() => router.visit(url)}
+                                                                className={cn(
+                                                                    'group cursor-pointer',
+                                                                    isDragging &&
+                                                                        'relative z-10 bg-background shadow-lg',
+                                                                )}
+                                                            >
+                                                                <TableCell
+                                                                    className="px-2 py-3"
+                                                                    onClick={(event) => event.stopPropagation()}
+                                                                >
+                                                                    <button
+                                                                        type="button"
+                                                                        {...handleProps}
+                                                                        aria-label={`Drag to reorder ${collection.name}`}
+                                                                        title="Drag to change the order learners see"
+                                                                        className={GRIP}
+                                                                    >
+                                                                        <GripVertical className="size-3.5" />
+                                                                    </button>
+                                                                </TableCell>
+                                                                <TableCell className="max-w-96 px-4 py-3">
+                                                                    <div className="flex flex-col gap-0.5">
+                                                                        <Link
+                                                                            href={url}
+                                                                            onClick={(event) => event.stopPropagation()}
+                                                                            className="truncate text-base font-semibold text-ink"
+                                                                        >
+                                                                            {collection.name}
+                                                                        </Link>
+                                                                        {collection.description && (
+                                                                            <span className="truncate text-xs text-muted-foreground">
+                                                                                {collection.description}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                </TableCell>
+                                                                <TableCell className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
+                                                                    {collection.published_count} live
+                                                                    {drafts > 0 && (
+                                                                        <span className="text-muted-foreground/60">
+                                                                            {' '}
+                                                                            · {drafts} draft
+                                                                        </span>
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className="px-4 py-3">
+                                                                    {collection.published_count > 0 ? (
+                                                                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-good">
+                                                                            <span className="size-1.5 rounded-full bg-good" />
+                                                                            Showing
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="text-xs text-muted-foreground">
+                                                                            Hidden — no live lessons
+                                                                        </span>
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
+                                                                    {shortDate(collection.updated_at)}
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        )}
+                                                    </SortableRow>
+                                                );
+                                            })}
+                                    </TableBody>
+                                )}
+                            </SortableList>
+                        </Table>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

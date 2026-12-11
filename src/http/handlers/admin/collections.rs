@@ -3,8 +3,10 @@ pub mod position;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::time::Timestamp;
+use serde::Serialize;
 
-use crate::models::{Collection, Lesson};
+use crate::models::{Collection, Lesson, LessonStatus};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -17,12 +19,38 @@ pub struct CollectionForm {
     pub lesson_ids: Vec<i64>,
 }
 
+/// A collection as the admin list shows it. Learners only see one once it has a live lesson.
+#[derive(Serialize)]
+struct Row<'a> {
+    id: i64,
+    name: &'a str,
+    description: Option<&'a str>,
+    lessons_count: usize,
+    published_count: usize,
+    updated_at: Timestamp,
+}
+
 pub async fn index() -> laravel::Result<Page> {
     let collections = Collection::query()
-        .with_count(Collection::lessons)
+        .with(Collection::lessons)
         .order_by(Collection::position)
         .get()
         .await?;
+    let collections: Vec<Row> = collections
+        .iter()
+        .map(|collection| Row {
+            id: collection.id,
+            name: &collection.name,
+            description: collection.description.as_deref(),
+            lessons_count: collection.lessons.len(),
+            published_count: collection
+                .lessons
+                .iter()
+                .filter(|lesson| lesson.status == LessonStatus::Published)
+                .count(),
+            updated_at: collection.updated_at,
+        })
+        .collect();
 
     Ok(inertia::render("Admin/Collections/Index", props! { collections }))
 }
@@ -75,18 +103,14 @@ pub async fn update(mut collection: Collection, Valid(form): Valid<CollectionFor
 pub async fn destroy(collection: Collection) -> laravel::Result<Redirect> {
     collection.delete().await?;
 
-    inertia::flash("toast", "Collection deleted.")?;
+    inertia::flash("toast", "Collection deleted. Its lessons were not touched.")?;
 
     Ok(redirect!(index))
 }
 
 /// Every lesson a collection could hold, for the editor's checklist.
 async fn choices() -> laravel::Result<Vec<Lesson>> {
-    Lesson::query()
-        .order_by(Lesson::topic_id)
-        .order_by(Lesson::position)
-        .get()
-        .await
+    Lesson::query().order_by(Lesson::title).order_by(Lesson::id).get().await
 }
 
 async fn existing(lesson_ids: Vec<i64>) -> laravel::Result<Vec<i64>> {

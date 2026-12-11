@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { DIFFICULTIES } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -16,7 +18,7 @@ export function Segmented<T extends string>({
     className,
 }: {
     value: T;
-    options: { value: T; label: string }[];
+    options: { value: T; label: ReactNode }[];
     onChange: (value: T) => void;
     label: string;
     className?: string;

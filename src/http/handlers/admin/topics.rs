@@ -1,7 +1,7 @@
 pub mod position;
 pub mod publication;
 
-use laravel::inertia::{self, Page, props};
+use laravel::inertia;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
@@ -22,16 +22,6 @@ pub struct TopicForm {
     pub icon: String,
     #[validate(required, one_of("blue", "green", "pink", "gray"))]
     pub tint: String,
-}
-
-pub async fn index() -> laravel::Result<Page> {
-    let admin_topics = Topic::query()
-        .with_count(Topic::lessons)
-        .order_by(Topic::position)
-        .get()
-        .await?;
-
-    Ok(inertia::render("Admin/Topics/Index", props! { admin_topics }))
 }
 
 pub async fn store(Valid(form): Valid<TopicForm>) -> laravel::Result<Redirect> {
