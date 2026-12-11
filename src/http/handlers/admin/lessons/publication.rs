@@ -1,3 +1,4 @@
+use laravel::inertia;
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::invalid;
@@ -14,6 +15,8 @@ pub async fn store(mut lesson: Lesson) -> laravel::Result<Redirect> {
     })
     .await?;
 
+    inertia::flash("toast", format!("“{}” is now live.", lesson.title))?;
+
     Ok(Redirect::back())
 }
 
@@ -22,6 +25,8 @@ pub async fn destroy(mut lesson: Lesson) -> laravel::Result<Redirect> {
         status: LessonStatus::Draft
     })
     .await?;
+
+    inertia::flash("toast", format!("“{}” moved to draft.", lesson.title))?;
 
     Ok(Redirect::back())
 }

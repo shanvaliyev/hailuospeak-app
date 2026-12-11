@@ -21,6 +21,7 @@ pub fn routes(route: &mut Router) {
         route.delete("/lessons/{lesson}/audio", lessons::audio::destroy);
 
         resource!(topics);
+        route.delete("/topics/{topic}/publication", topics::publication::destroy);
         route.put("/topics/{topic}/position", topics::position::update);
 
         resource!(collections);

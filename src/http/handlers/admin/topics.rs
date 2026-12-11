@@ -1,4 +1,5 @@
 pub mod position;
+pub mod publication;
 
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
@@ -38,11 +39,16 @@ pub async fn store(Valid(form): Valid<TopicForm>) -> laravel::Result<Redirect> {
 
     create!(Topic { position, ..form }).await?;
 
+    inertia::flash("toast", "Topic added.")?;
+
     Ok(Redirect::back())
 }
 
 pub async fn update(mut topic: Topic, Valid(form): Valid<TopicForm>) -> laravel::Result<Redirect> {
+    let renamed = topic.name != form.name;
     update!(topic { ..form }).await?;
+
+    inertia::flash("toast", if renamed { "Topic renamed." } else { "Topic saved." })?;
 
     Ok(Redirect::back())
 }
@@ -53,6 +59,8 @@ pub async fn destroy(topic: Topic) -> laravel::Result<Redirect> {
     }
 
     topic.delete().await?;
+
+    inertia::flash("toast", "Topic deleted.")?;
 
     Ok(Redirect::back())
 }
