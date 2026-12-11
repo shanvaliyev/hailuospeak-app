@@ -1,4 +1,5 @@
 mod inspire;
+mod speech;
 
 use laravel::schedule::{self, Schedule};
 

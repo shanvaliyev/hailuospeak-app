@@ -10,8 +10,3 @@ services:
         portals:
             - url: /admin
               title: Admin
-    speech:
-        # Scores recordings. The first start downloads the Whisper models.
-        command: uv run --no-dev fastapi run main.py --host 127.0.0.1 --port "$PORT"
-        cwd: speech
-        port: 8001

@@ -3,14 +3,14 @@ use laravel::http::UploadedFile;
 use laravel::model::{create, update};
 use laravel::storage;
 
-use crate::models::{Attempt, Lesson, Recording, Sentence, User};
-use crate::services::speech;
+use crate::models::{Attempt, Lesson, Recording, Sentence, User, WordScore};
+use crate::services::speech::Speech;
 use crate::support::scoring::{score_words, sentence_score};
 
 /// Stores and scores a learner's take on a sentence, starting an attempt at the lesson if needed.
 ///
-/// When the speech service is unreachable the take is kept unscored, so the learner can still
-/// listen back and move on.
+/// When the take can't be scored (the speech model isn't installed, say, or the audio can't be read) it is kept
+/// unscored, so the learner can still listen back and move on.
 pub async fn save(
     user: &User,
     lesson: &Lesson,
@@ -30,13 +30,10 @@ pub async fn save(
         }
     };
 
-    let words = match speech::transcribe(audio).await {
-        Ok(spoken) => score_words(&sentence.english_text, &spoken),
-        Err(error) => {
-            laravel::report(error);
-            Vec::new()
-        }
-    };
+    let words = scored_words(audio, sentence).await.unwrap_or_else(|error| {
+        laravel::report(error);
+        Vec::new()
+    });
     let score = sentence_score(&words);
     let audio_path = audio.store(format!("recordings/{}", attempt.id)).disk("local").await?;
 
@@ -67,6 +64,13 @@ pub async fn save(
     .await?;
 
     Ok(recording)
+}
+
+async fn scored_words(audio: &UploadedFile, sentence: &Sentence) -> laravel::Result<Vec<WordScore>> {
+    let speech = laravel::resolve::<Speech>().await?;
+    let hearing = speech.hear(audio).await?;
+
+    Ok(score_words(&sentence.english_text, &hearing))
 }
 
 /// Throws away every take of an attempt, so the learner starts the lesson over.

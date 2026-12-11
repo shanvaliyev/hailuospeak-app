@@ -13,11 +13,11 @@ A shadowing app for Chinese speakers learning English. A learner hears a native 
 
 ## Stack
 
-[Laravel for Rust](https://laravel.com/rust/docs) with Postgres, and an Inertia v3, React 19, TypeScript, Tailwind v4 and shadcn frontend built by Vite Plus. `speech/` is a small FastAPI service that transcribes a recording with WhisperX; the app aligns its words against the sentence to score a take.
+[Laravel for Rust](https://laravel.com/rust/docs) with Postgres, and an Inertia v3, React 19, TypeScript, Tailwind v4 and shadcn frontend built by Vite Plus. A take is scored inside the app: [wav2vec2](https://huggingface.co/facebook/wav2vec2-base-960h), run by ONNX Runtime, hears which letters the learner said, and the app follows the sentence's words through what it heard.
 
 ## Run it
 
-You need Rust, Node 22 or newer, Postgres and, for scoring, [uv](https://docs.astral.sh/uv/).
+You need Rust, Node 22 or newer and Postgres.
 
 ```sh
 cp .env.example .env
@@ -25,21 +25,15 @@ createdb hailuospeak                  # match DATABASE_URL in .env
 npm ci
 cargo run -- key:generate
 cargo run -- migrate:fresh --seed
+cargo run -- speech:install           # the 360 MB speech model, into storage/app/speech
 npm run dev                           # app on http://localhost:8000, with Vite and the queue worker
 ```
 
-In a second terminal, start the speech service on the port `TRANSCRIBE_URL` points at:
-
-```sh
-cd speech
-uv run fastapi run main.py --port 8001
-```
-
-Without the speech service the app still works: takes are saved and can be played back, but they have no score.
+Without the speech model the app still works: takes are saved and can be played back, but they have no score.
 
 The seeder creates an admin, `13800138000`. In local development no text is sent: the login page shows the code.
 
-In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensure` starts both services.
+In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensure` starts the app.
 
 ## Configuration
 
@@ -47,7 +41,7 @@ In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensur
 
 | Variable | Purpose |
 | --- | --- |
-| `TRANSCRIBE_URL` | The speech service's `/transcribe` endpoint. |
+| `HF_ENDPOINT` | Where `speech:install` reaches Hugging Face. Mainland China needs a mirror such as `https://hf-mirror.com`. |
 | `ALIYUN_ACCESS_KEY_ID`, `ALIYUN_ACCESS_KEY_SECRET`, `ALIYUN_SMS_SIGN_NAME`, `ALIYUN_SMS_TEMPLATE_CODE` | Send sign-in codes through Aliyun SMS. Without them codes go to the framework's SMS sender (`SMS_SENDER`, the log by default). |
 | `ALIPAY_APP_ID`, `ALIPAY_SELLER_ID`, `ALIPAY_APP_PRIVATE_KEY`, `ALIPAY_PUBLIC_KEY`, `ALIPAY_GATEWAY` | Alipay page payments. Without them plans are listed but can't be bought. |
 
@@ -64,6 +58,6 @@ npm run types:check && npm run check && npm run build
 
 - `src/routes/` lists every URL; `src/http/handlers/` holds one module per resource.
 - `src/models/` holds the models; `src/actions/` the multi-step writes (saving a take, completing a payment).
-- `src/support/` holds scoring, activity (streaks and the heatmap) and the catalog view of lessons.
-- `src/services/` wraps the speech service, Aliyun SMS, Alipay and sign-in codes.
+- `src/support/` holds audio decoding, scoring, activity (streaks and the heatmap) and the catalog view of lessons.
+- `src/services/` holds the speech model and wraps Aliyun SMS, Alipay and sign-in codes.
 - `resources/js/pages/` mirrors the Inertia page names; shared pieces live in `resources/js/components/`.

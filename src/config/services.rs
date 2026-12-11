@@ -1,10 +1,11 @@
 use laravel::config::Section;
 
-/// The speech service that turns a learner's recording into scored words.
+/// The speech model that hears a learner's recording comes from Hugging Face, fetched by `speech:install`.
 #[derive(Debug, Clone, Section)]
 pub struct Speech {
-    #[env("TRANSCRIBE_URL", default = "http://127.0.0.1:8001/transcribe")]
-    pub transcribe_url: String,
+    /// Mainland China can't reach huggingface.co. A mirror like https://hf-mirror.com serves the same paths.
+    #[env("HF_ENDPOINT", default = "https://huggingface.co")]
+    pub hugging_face: String,
 }
 
 /// Aliyun SMS delivers sign-in codes in mainland China. Without it, codes go through `laravel::sms`.

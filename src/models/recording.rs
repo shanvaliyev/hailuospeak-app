@@ -18,6 +18,7 @@ pub enum WordStatus {
 pub struct WordScore {
     pub text: String,
     pub status: WordStatus,
+    /// How clearly the word was heard, from 0 to 1. `None` for a word with nothing to pronounce, like "502".
     pub score: Option<f64>,
 }
 

@@ -42,8 +42,8 @@ if [ "$(sudo -u postgres psql -tAc 'SELECT COUNT(*) FROM users' hailuospeak)" = 
     cargo run --quiet -- db:seed
 fi
 
-step "Speech service"
-# WhisperX and PyTorch are a few gigabytes; a warm orb only checks the lockfile.
-(cd speech && uv sync --locked --no-dev)
+step "Speech model"
+# 360 MB, downloaded once; a warm orb only checks the file's hash.
+cargo run --quiet -- speech:install
 
 step "Done"
