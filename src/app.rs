@@ -22,7 +22,11 @@ pub fn configure() -> ApplicationBuilder {
                 .channels(routes::channels::routes)
                 .health("/up");
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            if config.app.env.is_production() {
+                middleware.trust_proxies(["127.0.0.1"]);
+            }
+
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));
             });

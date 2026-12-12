@@ -1,0 +1,16 @@
+[Unit]
+Description=HailuoSpeak
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hailuospeak
+WorkingDirectory=/opt/hailuospeak/current
+ExecStart=/opt/hailuospeak/current/hailuospeak-app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

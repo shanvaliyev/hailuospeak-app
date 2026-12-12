@@ -51,6 +51,53 @@ Lesson audio and learner recordings use Laravel's default disk (`local` unless c
 
 The example uses the [S3-compatible endpoint](https://www.alibabacloud.com/help/en/oss/developer-reference/use-aws-sdks-to-access-oss) for ECS in Shenzhen. Outside that network, use `https://s3.oss-cn-shenzhen.aliyuncs.com`. Before switching disks, copy any existing `lessons/` and `recordings/` directories from `storage/app/private/` to the bucket root, keeping their paths intact.
 
+## Production on Aliyun
+
+Push to `main` to deploy after both CI jobs pass. GitHub sends the binary, `public/` and `resources/views/` to private OSS. Cloud Assistant runs [activate.sh](deploy/activate.sh) on ECS. It verifies the archive and speech model, migrates the database, switches `current` and restarts the service. If `/up` fails, it restores the previous binary and assets. **Migrations aren't rolled back**, so keep them compatible with the previous release.
+
+### One-time setup in Shenzhen
+
+1. Put a new Ubuntu 24.04 x86-64 ECS and a new PostgreSQL RDS instance in the same VPC. Allow the ECS private IP to reach RDS. Create `hailuospeak` and a login that owns only that database. Don't seed production.
+2. Reuse the private audio bucket. Attach `hailuospeak-ecs` to the instance. Give it `oss:GetObject` on `releases/hailuospeak/*` and permission to list, read, write and delete only under `lessons/` and `recordings/`. Leave legacy audio untouched.
+3. Install `ossutil` 2.2.1 or newer, `jq`, Caddy and the Cloud Assistant agent on ECS. Create a `hailuospeak` system user with a home directory. Give it ownership of `/opt/hailuospeak` with `releases/` and `shared/storage/` inside. Install [the unit](deploy/hailuospeak.service) under `/etc/systemd/system/`, run `systemctl daemon-reload` and `systemctl enable hailuospeak`. In `visudo`, allow `hailuospeak ALL=(root) NOPASSWD: /usr/bin/systemctl restart hailuospeak.service`.
+4. Install `deploy/activate.sh` as `/usr/local/bin/hailuospeak-deploy` (0755). Save a Cloud Assistant shell command with custom parameters enabled, timeout 900 seconds: `exec /usr/local/bin/hailuospeak-deploy BUCKET_NAME '{{revision}}' '{{checksum}}'`. Replace `BUCKET_NAME` with the private bucket name. The workflow runs this command as `hailuospeak`.
+
+Both downloads and audio use temporary credentials from the instance role. Install [the S3 credential helper](deploy/oss-credentials.sh) as `/usr/local/bin/hailuospeak-oss-credentials` (0755). Set up these files in the `hailuospeak` user's home directory:
+
+```ini
+# ~/.ossutilconfig for release downloads with hardened ECS metadata
+[default]
+mode = Ali-EcsRamRole
+region = cn-shenzhen
+endpoint = https://oss-cn-shenzhen-internal.aliyuncs.com
+```
+
+```ini
+# ~/.aws/config for the S3 SDK used by Laravel
+[default]
+credential_process = /usr/local/bin/hailuospeak-oss-credentials
+request_checksum_calculation = when_required
+```
+
+### App settings live on ECS
+
+Each release links to **`/opt/hailuospeak/shared/.env`** and `shared/storage/`. In a private interactive terminal on ECS, use `sudo -u hailuospeak nano /opt/hailuospeak/shared/.env`. Uncomment and fill in only the settings you need. Never paste secrets into a saved Cloud Assistant command or GitHub. Once the first release is installed, restart the app after edits with `sudo systemctl restart hailuospeak.service`.
+
+On a new server, start from `.env.example` and make the file readable only by `hailuospeak` (0600). Preserve the existing key and database URL on subsequent deploys.
+
+- Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://hailuospeak.com` and `LOG_LEVEL=info`. Generate `APP_KEY` once as `base64:` followed by the output of `openssl rand -base64 32`. Keep a secure backup.
+- Set `DATABASE_URL=postgres://USER:PASSWORD@PRIVATE_RDS_HOST:5432/hailuospeak` with URL-encoded credentials. Keep `DB_CONNECTION=postgres` and `SESSION_DRIVER=database`.
+- Set `FILESYSTEM_DISK=s3`, `AWS_BUCKET`, `AWS_DEFAULT_REGION` and `AWS_ENDPOINT` for audio. Leave the AWS access keys unset so the SDK uses the instance role. Set `HF_ENDPOINT=https://hf-mirror.com` for the initial model download. Later deploys verify the cached file.
+- Supply the four `ALIYUN_*` SMS settings before testing sign-in and the `ALIPAY_*` settings before accepting payments.
+
+### GitHub needs only repository variables
+
+Under **Settings → Secrets and variables → Actions → Variables**, set `ALIYUN_OIDC_PROVIDER_ARN`, `ALIYUN_ROLE_ARN`, `OSS_BUCKET`, `ECS_COMMAND_ID`, then `ECS_INSTANCE_ID` last to enable deploys. No GitHub environment or long-lived cloud keys are required.
+
+Trust GitHub's OIDC issuer `https://token.actions.githubusercontent.com`, audience `sts.aliyuncs.com`, and only this repository's `main` branch subject. Use the `sub_claim_prefix` from `gh api repos/{owner}/{repo}/actions/oidc/customization/sub` followed by `:ref:refs/heads/main`. Anyone who can push to `main` can deploy. Grant the deploy role `oss:PutObject` on the release prefix, `ecs:InvokeCommand` on the saved command and new instance with `ecs:CommandRunAs` set to `hailuospeak`, and `ecs:DescribeInvocationResults` to check completion.
+
+Check `journalctl -u hailuospeak` and test locally on ECS before cutover. Keep [the Caddyfile](deploy/Caddyfile) inactive until the domains are ready to move. Only Caddy needs public ports 80 and 443; the app listens on loopback.
+
 ## Checks
 
 ```sh
