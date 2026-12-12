@@ -35,7 +35,7 @@ pub async fn save(
         Vec::new()
     });
     let score = sentence_score(&words);
-    let audio_path = audio.store(format!("recordings/{}", attempt.id)).disk("local").await?;
+    let audio_path = audio.store(format!("recordings/{}", attempt.id)).await?;
 
     let previous = attempt
         .recordings()
@@ -54,7 +54,7 @@ pub async fn save(
         .await;
     };
 
-    storage::disk("local")?.delete(&recording.audio_path).await?;
+    storage::delete(&recording.audio_path).await?;
     update!(recording {
         audio_path,
         duration_ms,
@@ -77,9 +77,7 @@ async fn scored_words(audio: &UploadedFile, sentence: &Sentence) -> laravel::Res
 ///
 /// The attempt itself stays: it's what makes the lesson one of a free learner's lessons.
 pub async fn restart(attempt: &Attempt) -> laravel::Result<()> {
-    storage::disk("local")?
-        .delete_directory(&format!("recordings/{}", attempt.id))
-        .await?;
+    storage::delete_directory(&format!("recordings/{}", attempt.id)).await?;
     attempt.recordings().delete().await?;
 
     Ok(())

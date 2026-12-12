@@ -47,6 +47,12 @@ In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensur
 
 To make someone an admin, set their `role` to `admin` in the `users` table.
 
+### Audio storage
+
+Lesson audio and learner recordings use Laravel's default disk (`local` unless configured). For a private Aliyun OSS bucket, set `FILESYSTEM_DISK=s3` in the deployment environment and configure the `AWS_*` variables shown in `.env.example`. Use Aliyun RAM credentials with permission to list, read, write and delete audio. Playback stays behind the app's authenticated routes.
+
+The example uses the [S3-compatible endpoint](https://www.alibabacloud.com/help/en/oss/developer-reference/use-aws-sdks-to-access-oss) for ECS in Shenzhen. Outside that network, use `https://s3.oss-cn-shenzhen.aliyuncs.com`. Before switching disks, copy any existing `lessons/` and `recordings/` directories from `storage/app/private/` to the bucket root, keeping their paths intact.
+
 ## Checks
 
 ```sh

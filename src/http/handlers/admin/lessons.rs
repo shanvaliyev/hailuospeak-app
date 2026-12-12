@@ -193,7 +193,7 @@ pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> larav
     .await?;
 
     if let (Some(_), Some(previous)) = (&audio_path, &replaced_audio) {
-        storage::disk("local")?.delete(previous).await?;
+        storage::delete(previous).await?;
     }
 
     let saved = match (was, lesson.status) {
@@ -213,7 +213,7 @@ pub async fn destroy(lesson: Lesson) -> laravel::Result<Redirect> {
     }
 
     if let Some(path) = &lesson.audio_path {
-        storage::disk("local")?.delete(path).await?;
+        storage::delete(path).await?;
     }
     lesson.delete().await?;
 
@@ -248,7 +248,7 @@ fn check_playback(form: &LessonForm, has_audio: bool) -> laravel::Result<()> {
 
 async fn store_audio(form: &LessonForm) -> laravel::Result<Option<String>> {
     match &form.audio {
-        Some(audio) => Ok(Some(audio.store("lessons").disk("local").await?)),
+        Some(audio) => Ok(Some(audio.store("lessons").await?)),
         None => Ok(None),
     }
 }

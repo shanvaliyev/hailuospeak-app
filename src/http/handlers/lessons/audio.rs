@@ -9,5 +9,5 @@ pub async fn show(Authenticated(user): Authenticated<User>, lesson: Lesson) -> l
 
     let path = lesson.audio_path.as_deref().or_abort(404)?;
 
-    storage::disk("local")?.response(path)
+    storage::response(path)
 }

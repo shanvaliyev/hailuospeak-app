@@ -10,5 +10,5 @@ pub async fn show(Authenticated(user): Authenticated<User>, recording: Recording
 
     laravel::abort_if(recording.audio_path.is_empty(), 404)?;
 
-    storage::disk("local")?.response(&recording.audio_path)
+    storage::response(&recording.audio_path)
 }
