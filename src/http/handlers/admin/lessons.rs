@@ -13,6 +13,7 @@ use laravel::storage;
 use laravel::validation::{InvalidInput, invalid};
 use serde::Serialize;
 
+use crate::http::handlers::admin::subtopics;
 use crate::models::{Collection, Difficulty, Lesson, LessonStatus, Recording, Sentence, Topic};
 
 #[laravel::input]
@@ -46,12 +47,15 @@ pub struct LessonForm {
     /// A name no topic has yet creates the topic.
     #[validate(required.message("Topic can't be blank."), max_length(60), label = "topic")]
     pub topic_name: String,
+    /// A name the topic has no subtopic for yet creates the subtopic.
+    #[validate(required.message("Subtopic can't be blank."), max_length(60), label = "subtopic")]
+    pub subtopic_name: String,
     pub difficulty: Difficulty,
     #[validate(min_value(1), max_value(120))]
     pub duration_minutes: Option<i32>,
     #[serde(default)]
     #[validate(max_items(8), each(required, max_length(40)))]
-    pub training_focus: Vec<String>,
+    pub tags: Vec<String>,
     #[serde(default)]
     pub highlighted: bool,
     pub status: LessonStatus,
@@ -108,15 +112,17 @@ pub async fn store(Valid(form): Valid<LessonForm>) -> laravel::Result<Redirect> 
     let audio_path = store_audio(&form).await?;
     let lesson = db::transaction(async |_| {
         let topic = topic_named(&form.topic_name).await?;
+        let subtopic = subtopics::named(&topic, &form.subtopic_name).await?;
         let lesson = create!(Lesson {
             topic: &topic,
+            subtopic: &subtopic,
             title: &form.title,
             chinese_title: &form.chinese_title,
             description: &form.description,
             difficulty: form.difficulty,
             duration_minutes: form.duration_minutes,
             sentence_count: form.sentences.len() as i32,
-            training_focus: Json(form.training_focus.clone()),
+            tags: Json(form.tags.clone()),
             highlighted: form.highlighted,
             status: form.status,
             position: next_position(topic.id).await?,
@@ -166,6 +172,7 @@ pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> larav
 
     db::transaction(async |_| {
         let topic = topic_named(&form.topic_name).await?;
+        let subtopic = subtopics::named(&topic, &form.subtopic_name).await?;
         let position = if topic.id == lesson.topic_id {
             lesson.position
         } else {
@@ -176,13 +183,14 @@ pub async fn update(mut lesson: Lesson, Valid(form): Valid<LessonForm>) -> larav
         lesson.collections().sync(existing(&form.collection_ids).await?).await?;
         update!(lesson {
             topic: &topic,
+            subtopic: &subtopic,
             title: &form.title,
             chinese_title: &form.chinese_title,
             description: &form.description,
             difficulty: form.difficulty,
             duration_minutes: form.duration_minutes,
             sentence_count: form.sentences.len() as i32,
-            training_focus: Json(form.training_focus.clone()),
+            tags: Json(form.tags.clone()),
             highlighted: form.highlighted,
             status: form.status,
             position,

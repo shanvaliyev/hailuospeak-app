@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Attempt, Collection, Sentence, Topic, User};
+use crate::models::{Attempt, Collection, Sentence, Subtopic, Topic, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -28,6 +28,7 @@ pub enum LessonStatus {
 pub struct Lesson {
     pub id: i64,
     pub topic_id: i64,
+    pub subtopic_id: i64,
     pub title: String,
     pub chinese_title: Option<String>,
     pub description: Option<String>,
@@ -36,7 +37,7 @@ pub struct Lesson {
     #[default]
     pub sentence_count: i32,
     #[default]
-    pub training_focus: Json<Vec<String>>,
+    pub tags: Json<Vec<String>>,
     #[default]
     pub highlighted: bool,
     #[default]
@@ -49,6 +50,8 @@ pub struct Lesson {
 
     #[belongs_to]
     pub topic: BelongsTo<Topic>,
+    #[belongs_to]
+    pub subtopic: BelongsTo<Subtopic>,
     #[has_many]
     pub sentences: HasMany<Sentence>,
     #[has_many]
@@ -67,10 +70,11 @@ impl Lesson {
         self.status == LessonStatus::Published || user.is_admin()
     }
 
-    /// Loads what lesson lists show: the topic and the opening sentence.
+    /// Loads what lesson lists show: the topic, the collections it is in, and the opening sentence.
     pub fn for_cards(query: Builder<Lesson>) -> Builder<Lesson> {
         query.with((
             Lesson::topic,
+            Lesson::collections.query(|collections| collections.order_by(Collection::position)),
             Lesson::sentences.query(|sentences| sentences.filter(Sentence::position.eq(1))),
         ))
     }

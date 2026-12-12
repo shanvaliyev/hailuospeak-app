@@ -2,7 +2,7 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
-use crate::http::handlers::admin::{collections, lessons, topics};
+use crate::http::handlers::admin::{collections, lessons, subtopics, topics};
 use crate::http::middleware::ensure_admin;
 
 pub fn routes(route: &mut Router) {
@@ -19,6 +19,11 @@ pub fn routes(route: &mut Router) {
         resource!(topics::{store, update, destroy});
         route.delete("/topics/{topic}/publication", topics::publication::destroy);
         route.put("/topics/{topic}/position", topics::position::update);
+
+        route.post("/topics/{topic}/subtopics", subtopics::store);
+        route.put("/subtopics/{subtopic}", subtopics::update);
+        route.delete("/subtopics/{subtopic}", subtopics::destroy);
+        route.put("/subtopics/{subtopic}/position", subtopics::position::update);
 
         resource!(collections);
         route.put("/collections/{collection}/position", collections::position::update);

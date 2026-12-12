@@ -51,9 +51,10 @@ type LessonDraft = {
     chinese_title: string;
     description: string;
     topic_name: string;
+    subtopic_name: string;
     difficulty: Difficulty;
     duration_minutes: string;
-    training_focus: string;
+    tags: string;
     highlighted: boolean;
     status: Status;
     collection_ids: number[];
@@ -124,7 +125,7 @@ function words(text: string): string[] {
         .filter((word) => word !== '');
 }
 
-/** The error for a field, or for the first item of a list typed into one input (`training_focus.2`). */
+/** The error for a field, or for the first item of a list typed into one input (`tags.2`). */
 function errorAt(errors: Errors, path: string): string | undefined {
     const key = Object.keys(errors).find((other) => other === path || other.startsWith(`${path}.`));
 
@@ -136,15 +137,17 @@ function draft(
     sentences: Sentence[],
     collectionIds: number[],
     topicName: string,
+    subtopicName: string,
 ): LessonDraft {
     return {
         title: lesson?.title ?? '',
         chinese_title: lesson?.chinese_title ?? '',
         description: lesson?.description ?? '',
         topic_name: topicName,
+        subtopic_name: subtopicName,
         difficulty: lesson?.difficulty ?? 'a2',
         duration_minutes: lesson?.duration_minutes?.toString() ?? '',
-        training_focus: lesson?.training_focus.join(', ') ?? '',
+        tags: lesson?.tags.join(', ') ?? '',
         highlighted: lesson?.highlighted ?? false,
         status: lesson?.status ?? 'draft',
         collection_ids: collectionIds,
@@ -172,9 +175,10 @@ function payload(data: LessonDraft, status: Status, update: boolean) {
         chinese_title: data.chinese_title,
         description: data.description,
         topic_name: data.topic_name,
+        subtopic_name: data.subtopic_name,
         difficulty: data.difficulty,
         duration_minutes: data.duration_minutes,
-        training_focus: words(data.training_focus),
+        tags: words(data.tags),
         highlighted: data.highlighted,
         status,
         collection_ids: data.collection_ids,
@@ -203,9 +207,13 @@ export default function Edit({
     const { topics } = page.props;
     const form = useForm<LessonDraft>(() => {
         const topicId = lesson?.topic_id ?? Number(new URLSearchParams(page.url.split('?')[1]).get('topic'));
+        const topic = topics.find((topic) => topic.id === topicId);
+        const subtopic = topic?.subtopics.find((subtopic) => subtopic.id === lesson?.subtopic_id);
 
-        return draft(lesson, sentences, collection_ids, topics.find((topic) => topic.id === topicId)?.name ?? '');
+        return draft(lesson, sentences, collection_ids, topic?.name ?? '', subtopic?.name ?? '');
     });
+    const subtopicNames =
+        topics.find((topic) => topic.name === form.data.topic_name)?.subtopics.map((subtopic) => subtopic.name) ?? [];
     const errors: Errors = form.errors;
     const rows = form.data.sentences;
     const cast = [...new Set(rows.map((sentence) => sentence.speaker_name.trim()).filter(Boolean))];
@@ -707,7 +715,19 @@ export default function Edit({
                                     options={topics.map((topic) => topic.name)}
                                     placeholder="Select a topic"
                                     newOptionLabel="Add new topic…"
-                                    onChange={(name) => form.setData('topic_name', name)}
+                                    onChange={(name) =>
+                                        form.setData({ ...form.data, topic_name: name, subtopic_name: '' })
+                                    }
+                                />
+                            </Field>
+                            <Field label="Subtopic" error={errors.subtopic_name}>
+                                <CreatableSelect
+                                    key={form.data.topic_name}
+                                    value={form.data.subtopic_name}
+                                    options={subtopicNames}
+                                    placeholder="Select a subtopic"
+                                    newOptionLabel="Add new subtopic…"
+                                    onChange={(name) => form.setData('subtopic_name', name)}
                                 />
                             </Field>
                             <Field label="Difficulty" error={errors.difficulty}>
@@ -794,12 +814,12 @@ export default function Edit({
                                     placeholder="8"
                                 />
                             </Field>
-                            <Field label="Training focus" error={errorAt(errors, 'training_focus')}>
+                            <Field label="Tags" error={errorAt(errors, 'tags')}>
                                 <Input
-                                    value={form.data.training_focus}
-                                    aria-invalid={errorAt(errors, 'training_focus') !== undefined}
-                                    onChange={(event) => form.setData('training_focus', event.target.value)}
-                                    placeholder="pronunciation, expressions"
+                                    value={form.data.tags}
+                                    aria-invalid={errorAt(errors, 'tags') !== undefined}
+                                    onChange={(event) => form.setData('tags', event.target.value)}
+                                    placeholder="Requests, Politeness"
                                 />
                             </Field>
                             <Field label="Description" error={errors.description}>

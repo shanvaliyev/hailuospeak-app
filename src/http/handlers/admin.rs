@@ -1,8 +1,9 @@
 pub mod collections;
 pub mod lessons;
+pub mod subtopics;
 pub mod topics;
 
-/// Where a dragged lesson, topic, or collection was dropped, counting from 1.
+/// Where a dragged lesson, topic, subtopic, or collection was dropped, counting from 1.
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewPosition {

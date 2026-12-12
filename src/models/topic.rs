@@ -1,7 +1,7 @@
 use laravel::model::{HasMany, model};
 use laravel::time::Timestamp;
 
-use crate::models::Lesson;
+use crate::models::{Lesson, Subtopic};
 
 #[model]
 pub struct Topic {
@@ -16,6 +16,8 @@ pub struct Topic {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
+    #[has_many]
+    pub subtopics: HasMany<Subtopic>,
     #[has_many]
     pub lessons: HasMany<Lesson>,
 }

@@ -18,10 +18,18 @@ export interface TopicTag {
     tint: Tint;
 }
 
+export interface Subtopic {
+    id: number;
+    topic_id: number;
+    name: string;
+    position: number;
+}
+
 export interface Topic extends TopicTag {
     description: string | null;
     position: number;
     lessons_count: number;
+    subtopics: Subtopic[];
 }
 
 export type LessonProgress =
@@ -37,6 +45,9 @@ export interface LessonCard {
     duration_minutes: number | null;
     sentence_count: number;
     topic: TopicTag;
+    subtopic_id: number;
+    tags: string[];
+    collections: { id: number; name: string }[];
     preview: string | null;
     progress: LessonProgress;
     is_locked: boolean;
@@ -71,13 +82,14 @@ export interface ResumeCard {
 export interface Lesson {
     id: number;
     topic_id: number;
+    subtopic_id: number;
     title: string;
     chinese_title: string | null;
     description: string | null;
     difficulty: Difficulty;
     duration_minutes: number | null;
     sentence_count: number;
-    training_focus: string[];
+    tags: string[];
     highlighted: boolean;
     status: 'draft' | 'published';
     position: number;

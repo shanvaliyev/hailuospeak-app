@@ -10,7 +10,8 @@
                 "chinese_title": "点一杯咖啡",
                 "difficulty": "a2",
                 "duration_minutes": 8,
-                "training_focus": ["politeness", "expressions"],
+                "subtopic": "Shopping",
+                "tags": ["Politeness", "Expressions"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -50,7 +51,8 @@
                 "chinese_title": "和邻居寒暄",
                 "difficulty": "b1",
                 "duration_minutes": 12,
-                "training_focus": ["fluency", "greetings"],
+                "subtopic": "At home",
+                "tags": ["Fluency", "Greetings"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -90,7 +92,8 @@
                 "chinese_title": "做早餐",
                 "difficulty": "a1",
                 "duration_minutes": 5,
-                "training_focus": ["vocabulary", "daily-life"],
+                "subtopic": "At home",
+                "tags": ["Vocabulary"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -118,7 +121,8 @@
                 "chinese_title": "乘出租车",
                 "difficulty": "a2",
                 "duration_minutes": 10,
-                "training_focus": ["directions", "requests"],
+                "subtopic": "Getting around",
+                "tags": ["Directions", "Requests"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -152,7 +156,8 @@
                 "chinese_title": "问路",
                 "difficulty": "a2",
                 "duration_minutes": 8,
-                "training_focus": ["directions", "questions"],
+                "subtopic": "Getting around",
+                "tags": ["Directions", "Questions"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -186,7 +191,8 @@
                 "chinese_title": "买火车票",
                 "difficulty": "a2",
                 "duration_minutes": 9,
-                "training_focus": ["transactions", "numbers"],
+                "subtopic": "Getting around",
+                "tags": ["Transactions", "Numbers"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -220,7 +226,8 @@
                 "chinese_title": "超市购物",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["vocabulary", "requests"],
+                "subtopic": "Shopping",
+                "tags": ["Vocabulary", "Requests"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -254,7 +261,8 @@
                 "chinese_title": "退货",
                 "difficulty": "b1",
                 "duration_minutes": 11,
-                "training_focus": ["complaints", "politeness"],
+                "subtopic": "Shopping",
+                "tags": ["Complaints", "Politeness"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -288,7 +296,8 @@
                 "chinese_title": "在药店",
                 "difficulty": "b1",
                 "duration_minutes": 9,
-                "training_focus": ["health", "requests"],
+                "subtopic": "Health",
+                "tags": ["Health", "Requests"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -330,7 +339,8 @@
                 "chinese_title": "晨会汇报",
                 "difficulty": "b1",
                 "duration_minutes": 8,
-                "training_focus": ["structure", "conciseness"],
+                "subtopic": "Meetings",
+                "tags": ["Structure", "Conciseness"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -364,7 +374,8 @@
                 "chinese_title": "和经理一对一",
                 "difficulty": "b1",
                 "duration_minutes": 14,
-                "training_focus": ["feedback", "politeness"],
+                "subtopic": "Meetings",
+                "tags": ["Feedback", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -398,7 +409,8 @@
                 "chinese_title": "主持项目启动会",
                 "difficulty": "b2",
                 "duration_minutes": 13,
-                "training_focus": ["leadership", "structure"],
+                "subtopic": "Meetings",
+                "tags": ["Leadership", "Structure"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -432,7 +444,8 @@
                 "chinese_title": "茶水间闲聊",
                 "difficulty": "a2",
                 "duration_minutes": 8,
-                "training_focus": ["small-talk", "expressions"],
+                "subtopic": "Small talk",
+                "tags": ["Small talk", "Expressions"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -466,7 +479,8 @@
                 "chinese_title": "咖啡时间叙旧",
                 "difficulty": "b1",
                 "duration_minutes": 9,
-                "training_focus": ["fluency", "small-talk"],
+                "subtopic": "Small talk",
+                "tags": ["Fluency", "Small talk"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -500,7 +514,8 @@
                 "chinese_title": "安排电话会议",
                 "difficulty": "b1",
                 "duration_minutes": 8,
-                "training_focus": ["scheduling", "politeness"],
+                "subtopic": "Email and calls",
+                "tags": ["Scheduling", "Politeness"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -534,7 +549,8 @@
                 "chinese_title": "邮件跟进",
                 "difficulty": "b2",
                 "duration_minutes": 10,
-                "training_focus": ["writing", "politeness"],
+                "subtopic": "Email and calls",
+                "tags": ["Writing", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -568,7 +584,8 @@
                 "chinese_title": "介绍工作经历",
                 "difficulty": "b2",
                 "duration_minutes": 12,
-                "training_focus": ["storytelling", "confidence"],
+                "subtopic": "Interviews",
+                "tags": ["Storytelling", "Confidence"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -610,7 +627,8 @@
                 "chinese_title": "办理登机",
                 "difficulty": "a2",
                 "duration_minutes": 9,
-                "training_focus": ["travel", "requests"],
+                "subtopic": "Airport",
+                "tags": ["Requests"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -644,7 +662,8 @@
                 "chinese_title": "过安检",
                 "difficulty": "b1",
                 "duration_minutes": 8,
-                "training_focus": ["travel", "instructions"],
+                "subtopic": "Airport",
+                "tags": ["Instructions"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -678,7 +697,8 @@
                 "chinese_title": "酒店入住",
                 "difficulty": "a2",
                 "duration_minutes": 9,
-                "training_focus": ["travel", "requests"],
+                "subtopic": "Hotels",
+                "tags": ["Requests"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -712,7 +732,8 @@
                 "chinese_title": "请人推荐景点",
                 "difficulty": "b1",
                 "duration_minutes": 10,
-                "training_focus": ["travel", "fluency"],
+                "subtopic": "Sightseeing",
+                "tags": ["Fluency"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -746,7 +767,8 @@
                 "chinese_title": "预订游览团",
                 "difficulty": "b1",
                 "duration_minutes": 9,
-                "training_focus": ["travel", "transactions"],
+                "subtopic": "Sightseeing",
+                "tags": ["Transactions"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -788,7 +810,8 @@
                 "chinese_title": "订餐位",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["transactions", "politeness"],
+                "subtopic": "Restaurants",
+                "tags": ["Transactions", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -822,7 +845,8 @@
                 "chinese_title": "点晚餐",
                 "difficulty": "a2",
                 "duration_minutes": 8,
-                "training_focus": ["food", "requests"],
+                "subtopic": "Restaurants",
+                "tags": ["Requests"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -856,7 +880,8 @@
                 "chinese_title": "买单",
                 "difficulty": "a2",
                 "duration_minutes": 6,
-                "training_focus": ["transactions", "politeness"],
+                "subtopic": "Restaurants",
+                "tags": ["Transactions", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -890,7 +915,8 @@
                 "chinese_title": "点早午餐",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["food", "expressions"],
+                "subtopic": "Cafés",
+                "tags": ["Expressions"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -924,7 +950,8 @@
                 "chinese_title": "询问过敏信息",
                 "difficulty": "b1",
                 "duration_minutes": 8,
-                "training_focus": ["health", "food"],
+                "subtopic": "Allergies",
+                "tags": ["Health"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -966,7 +993,8 @@
                 "chinese_title": "约朋友出去",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["invitations", "fluency"],
+                "subtopic": "Making plans",
+                "tags": ["Invitations", "Fluency"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -1000,7 +1028,8 @@
                 "chinese_title": "改约时间",
                 "difficulty": "b1",
                 "duration_minutes": 8,
-                "training_focus": ["apologies", "politeness"],
+                "subtopic": "Making plans",
+                "tags": ["Apologies", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -1034,7 +1063,8 @@
                 "chinese_title": "认识新朋友",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["introductions", "greetings"],
+                "subtopic": "Meeting people",
+                "tags": ["Introductions", "Greetings"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -1068,7 +1098,8 @@
                 "chinese_title": "聊周末",
                 "difficulty": "a2",
                 "duration_minutes": 6,
-                "training_focus": ["small-talk", "fluency"],
+                "subtopic": "Meeting people",
+                "tags": ["Small talk", "Fluency"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -1102,7 +1133,8 @@
                 "chinese_title": "祝生日快乐",
                 "difficulty": "a1",
                 "duration_minutes": 5,
-                "training_focus": ["expressions", "greetings"],
+                "subtopic": "Celebrations",
+                "tags": ["Expressions", "Greetings"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -1138,7 +1170,8 @@
                 "chinese_title": "课堂提问",
                 "difficulty": "a2",
                 "duration_minutes": 7,
-                "training_focus": ["questions", "politeness"],
+                "subtopic": "In class",
+                "tags": ["Questions", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -1172,7 +1205,8 @@
                 "chinese_title": "加入学习小组",
                 "difficulty": "b1",
                 "duration_minutes": 9,
-                "training_focus": ["collaboration", "fluency"],
+                "subtopic": "Study groups",
+                "tags": ["Collaboration", "Fluency"],
                 "highlighted": true,
                 "sentences": [
                     {
@@ -1206,7 +1240,8 @@
                 "chinese_title": "和教授交流",
                 "difficulty": "b2",
                 "duration_minutes": 11,
-                "training_focus": ["formal", "politeness"],
+                "subtopic": "In class",
+                "tags": ["Formal", "Politeness"],
                 "highlighted": false,
                 "sentences": [
                     {
@@ -1240,7 +1275,8 @@
                 "chinese_title": "在图书馆",
                 "difficulty": "a2",
                 "duration_minutes": 6,
-                "training_focus": ["requests", "vocabulary"],
+                "subtopic": "Library",
+                "tags": ["Requests", "Vocabulary"],
                 "highlighted": false,
                 "sentences": [
                     {

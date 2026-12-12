@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::json;
 
-use crate::models::{Lesson, Level, Topic, User};
+use crate::models::{Lesson, Level, Subtopic, Topic, User};
 
 pub struct HandleInertiaRequests;
 
@@ -35,6 +35,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             auth => json!({ "user": user }),
             topics => inertia::lazy(async || {
                 Topic::query()
+                    .with(Topic::subtopics.query(|subtopics| subtopics.order_by(Subtopic::position).order_by(Subtopic::id)))
                     .with_count(Topic::lessons.query(|lessons| lessons.filter(Lesson::is_published())))
                     .order_by(Topic::position)
                     .get()

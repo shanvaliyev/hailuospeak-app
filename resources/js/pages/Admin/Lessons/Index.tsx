@@ -7,6 +7,7 @@ import {
     FileAudio,
     FolderTree,
     GripVertical,
+    ListTree,
     MoreHorizontal,
     Palette,
     Pencil,
@@ -54,7 +55,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
-import type { Lesson, Tint, Topic } from '@/types';
+import type { Lesson, Subtopic, Tint, Topic } from '@/types';
 
 type LessonRow = Lesson & { attempts_count: number; has_audio: boolean };
 
@@ -140,6 +141,127 @@ function TopicLook({ topic, onSaved }: { topic: Topic; onSaved: () => void }) {
     );
 }
 
+/** One subtopic in the dialog: drag it to reorder, retype its name to rename, delete it once it holds no lessons. */
+function SubtopicRow({
+    subtopic,
+    lessonCount,
+    sortable,
+}: {
+    subtopic: Subtopic;
+    lessonCount: number;
+    sortable: SortableRowState;
+}) {
+    const [name, setName] = useState(subtopic.name);
+    const renamed = name.trim() !== '' && name.trim() !== subtopic.name;
+    const url = `/admin/subtopics/${subtopic.id}`;
+
+    function rename(event: FormEvent) {
+        event.preventDefault();
+        if (renamed) {
+            router.put(url, { name: name.trim() }, { preserveScroll: true, onError: toastErrors });
+        }
+    }
+
+    return (
+        <form
+            ref={sortable.ref}
+            style={sortable.style}
+            onSubmit={rename}
+            className={cn(
+                'flex items-center gap-1.5 rounded-lg',
+                sortable.isDragging && 'relative z-10 bg-background shadow-lg',
+            )}
+        >
+            <button
+                type="button"
+                {...sortable.handleProps}
+                aria-label={`Drag to reorder ${subtopic.name}`}
+                className={cn(GRIP, 'opacity-100')}
+            >
+                <GripVertical className="size-3.5" />
+            </button>
+            <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                aria-label={`Name of ${subtopic.name}`}
+                className="h-8"
+            />
+            <span className="w-20 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+                {lessonCount} lesson{lessonCount === 1 ? '' : 's'}
+            </span>
+            {renamed ? (
+                <Button type="submit" size="icon-sm" variant="outline" aria-label={`Save name of ${subtopic.name}`}>
+                    <Check className="size-3.5" />
+                </Button>
+            ) : (
+                <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={lessonCount > 0}
+                    title={lessonCount > 0 ? 'Move its lessons to another subtopic first' : 'Delete subtopic'}
+                    aria-label={`Delete ${subtopic.name}`}
+                    onClick={() => router.delete(url, { preserveScroll: true, onError: toastErrors })}
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"
+                >
+                    <Trash2 className="size-3.5" />
+                </Button>
+            )}
+        </form>
+    );
+}
+
+function TopicSubtopics({ topic, lessonCount }: { topic: Topic; lessonCount: (subtopic: Subtopic) => number }) {
+    const [name, setName] = useState('');
+
+    function add(event: FormEvent) {
+        event.preventDefault();
+        router.post(
+            `/admin/topics/${topic.id}/subtopics`,
+            { name: name.trim() },
+            { preserveScroll: true, onError: toastErrors, onSuccess: () => setName('') },
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-3">
+            <SortableList items={topic.subtopics.map((subtopic) => subtopic.id)} url={(id) => `/admin/subtopics/${id}`}>
+                {(orderedIds) => (
+                    <div className="flex flex-col gap-1.5">
+                        {orderedIds
+                            .map((id) => topic.subtopics.find((subtopic) => subtopic.id === id))
+                            .filter((subtopic) => subtopic !== undefined)
+                            .map((subtopic) => (
+                                <SortableRow key={subtopic.id} id={subtopic.id}>
+                                    {(sortable) => (
+                                        <SubtopicRow
+                                            subtopic={subtopic}
+                                            lessonCount={lessonCount(subtopic)}
+                                            sortable={sortable}
+                                        />
+                                    )}
+                                </SortableRow>
+                            ))}
+                    </div>
+                )}
+            </SortableList>
+            <form onSubmit={add} className="flex items-center gap-1.5 pl-[30px]">
+                <Input
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="New subtopic"
+                    aria-label="New subtopic"
+                    className="h-8"
+                />
+                <Button type="submit" size="sm" variant="outline" disabled={!name.trim()}>
+                    <Plus data-icon="inline-start" />
+                    Add
+                </Button>
+            </form>
+        </div>
+    );
+}
+
 export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) {
     const { topics } = usePage().props;
     // Learners meet lessons topic by topic, so the library lists them the same way.
@@ -153,6 +275,7 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
     const [renaming, setRenaming] = useState(false);
     const [renameValue, setRenameValue] = useState('');
     const [editingLook, setEditingLook] = useState(false);
+    const [editingSubtopics, setEditingSubtopics] = useState(false);
     const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
     // A topic deleted from under the selection falls back to every lesson.
@@ -189,7 +312,7 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
 
     // A lesson's place is its place within its topic, and dragging only makes sense while every row of it shows.
     const reorderable = selected !== null && statusFilter === 'all' && query === '';
-    const columnCount = 7 + (selected ? 0 : 1) + (reorderable ? 1 : 0);
+    const columnCount = 8 + (selected ? 0 : 1) + (reorderable ? 1 : 0);
     const newLessonHref = selected ? `/admin/lessons/create?topic=${selected.id}` : '/admin/lessons/create';
 
     function select(id: number | null) {
@@ -262,6 +385,7 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
     function lessonRow(lesson: LessonRow, sortable: SortableRowState | null) {
         const url = `/admin/lessons/${lesson.id}`;
         const topic = topics.find((topic) => topic.id === lesson.topic_id);
+        const subtopic = topic?.subtopics.find((subtopic) => subtopic.id === lesson.subtopic_id);
         const published = lesson.status === 'published';
 
         return (
@@ -309,6 +433,7 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
                         )}
                     </TableCell>
                 )}
+                <TableCell className="px-4 py-3 text-xs text-muted-foreground">{subtopic?.name}</TableCell>
                 <TableCell className="px-4 py-3">
                     <LevelBadge>{lesson.difficulty}</LevelBadge>
                 </TableCell>
@@ -614,6 +739,17 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
                                 <Button
                                     type="button"
                                     variant="ghost"
+                                    size="sm"
+                                    onClick={() => setEditingSubtopics(true)}
+                                    className="shrink-0 rounded-full text-muted-foreground"
+                                >
+                                    <ListTree data-icon="inline-start" />
+                                    Subtopics
+                                    <span className="tabular-nums opacity-60">{selected.subtopics.length}</span>
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
                                     size="icon-sm"
                                     onClick={() => unpublishTopic(selected)}
                                     disabled={countsFor(selected).published === 0}
@@ -654,6 +790,24 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
                                         </DialogDescription>
                                     </DialogHeader>
                                     <TopicLook topic={selected} onSaved={() => setEditingLook(false)} />
+                                </DialogContent>
+                            </Dialog>
+
+                            <Dialog open={editingSubtopics} onOpenChange={setEditingSubtopics}>
+                                <DialogContent className="sm:max-w-md">
+                                    <DialogHeader>
+                                        <DialogTitle>Subtopics of {selected.name}</DialogTitle>
+                                        <DialogDescription>
+                                            Learners filter the topic by these and see its lessons grouped under them,
+                                            in this order.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <TopicSubtopics
+                                        topic={selected}
+                                        lessonCount={(subtopic) =>
+                                            lessons.filter((lesson) => lesson.subtopic_id === subtopic.id).length
+                                        }
+                                    />
                                 </DialogContent>
                             </Dialog>
                         </div>
@@ -724,6 +878,9 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
                                                 Topic
                                             </TableHead>
                                         )}
+                                        <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
+                                            Subtopic
+                                        </TableHead>
                                         <TableHead className="px-4 text-xs font-semibold text-muted-foreground">
                                             Level
                                         </TableHead>

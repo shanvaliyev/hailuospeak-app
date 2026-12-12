@@ -4,8 +4,8 @@ use laravel::time::{Dates, ToSpan};
 use serde::Deserialize;
 
 use crate::models::{
-    Attempt, Collection, Difficulty, Lesson, LessonStatus, Level, Recording, Role, Sentence, Topic, User, WordScore,
-    WordStatus,
+    Attempt, Collection, Difficulty, Lesson, LessonStatus, Level, Recording, Role, Sentence, Subtopic, Topic, User,
+    WordScore, WordStatus,
 };
 
 #[derive(Deserialize)]
@@ -21,9 +21,10 @@ struct TopicSeed {
 struct LessonSeed {
     title: String,
     chinese_title: String,
+    subtopic: String,
     difficulty: Difficulty,
     duration_minutes: i32,
-    training_focus: Vec<String>,
+    tags: Vec<String>,
     highlighted: bool,
     sentences: Vec<SentenceSeed>,
 }
@@ -63,14 +64,24 @@ async fn catalog() -> laravel::Result<()> {
         .await?;
 
         for (lesson_position, seed) in seed.lessons.into_iter().enumerate() {
+            // Subtopics take the order their first lesson appears in.
+            let subtopic = Subtopic::first_or_create(
+                Subtopic::topic_id.eq(topic.id) & Subtopic::name.eq(&seed.subtopic),
+                create!(Subtopic {
+                    position: lesson_position as i32 + 1,
+                    ..
+                }),
+            )
+            .await?;
             let lesson = create!(Lesson {
                 topic: &topic,
+                subtopic: &subtopic,
                 title: seed.title,
                 chinese_title: seed.chinese_title,
                 difficulty: seed.difficulty,
                 duration_minutes: seed.duration_minutes,
                 sentence_count: seed.sentences.len() as i32,
-                training_focus: Json(seed.training_focus),
+                tags: Json(seed.tags),
                 highlighted: seed.highlighted,
                 status: LessonStatus::Published,
                 position: lesson_position as i32 + 1,

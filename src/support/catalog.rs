@@ -111,6 +111,13 @@ impl From<&Topic> for TopicTag {
     }
 }
 
+/// A collection a lesson is in, named on the lesson's row.
+#[derive(Serialize)]
+pub struct CollectionTag {
+    pub id: i64,
+    pub name: String,
+}
+
 /// A lesson as lists show it. Build it from lessons loaded with `Lesson::for_cards`.
 #[derive(Serialize)]
 pub struct LessonCard {
@@ -121,6 +128,9 @@ pub struct LessonCard {
     pub duration_minutes: Option<i32>,
     pub sentence_count: i32,
     pub topic: TopicTag,
+    pub subtopic_id: i64,
+    pub tags: Vec<String>,
+    pub collections: Vec<CollectionTag>,
     pub preview: Option<String>,
     pub progress: LessonProgress,
     pub is_locked: bool,
@@ -137,6 +147,16 @@ impl LessonCard {
             duration_minutes: lesson.duration_minutes,
             sentence_count: lesson.sentence_count,
             topic: TopicTag::from(&*lesson.topic),
+            subtopic_id: lesson.subtopic_id,
+            tags: lesson.tags.0.clone(),
+            collections: lesson
+                .collections
+                .iter()
+                .map(|collection| CollectionTag {
+                    id: collection.id,
+                    name: collection.name.clone(),
+                })
+                .collect(),
             preview: lesson.sentences.first().map(|sentence| sentence.english_text.clone()),
             progress: learner.progress(lesson),
             is_locked: learner.is_locked(lesson),
