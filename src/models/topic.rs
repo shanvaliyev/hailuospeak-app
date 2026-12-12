@@ -7,7 +7,6 @@ use crate::models::{Lesson, Subtopic};
 pub struct Topic {
     pub id: i64,
     pub name: String,
-    pub description: Option<String>,
     #[default]
     pub icon: String,
     #[default]

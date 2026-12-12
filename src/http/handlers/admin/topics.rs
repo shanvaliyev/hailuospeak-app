@@ -13,8 +13,6 @@ use crate::models::Topic;
 pub struct TopicForm {
     #[validate(required, max_length(60))]
     pub name: String,
-    #[validate(max_length(255))]
-    pub description: Option<String>,
     #[validate(
         required,
         one_of("clock", "briefcase", "plane", "coffee", "message", "book", "tv", "heart", "home")

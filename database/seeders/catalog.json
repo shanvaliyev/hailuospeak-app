@@ -3,7 +3,6 @@
         "name": "Daily life",
         "icon": "clock",
         "tint": "pink",
-        "description": "Mornings, errands, neighbours and everything else an ordinary day asks you to say.",
         "lessons": [
             {
                 "title": "Ordering Coffee",
@@ -332,7 +331,6 @@
         "name": "Work",
         "icon": "briefcase",
         "tint": "gray",
-        "description": "Meetings, emails, interviews and the coffee chat after. Sound sure of yourself at work.",
         "lessons": [
             {
                 "title": "Morning Stand-up",
@@ -620,7 +618,6 @@
         "name": "Travel",
         "icon": "plane",
         "tint": "blue",
-        "description": "Airports, hotels, directions and the small talk in between. Sound at ease away from home.",
         "lessons": [
             {
                 "title": "Checking In",
@@ -803,7 +800,6 @@
         "name": "Food",
         "icon": "coffee",
         "tint": "green",
-        "description": "Cafés, menus, splitting the bill and sending a dish back.",
         "lessons": [
             {
                 "title": "Booking a Table",
@@ -986,7 +982,6 @@
         "name": "Social",
         "icon": "message",
         "tint": "blue",
-        "description": "Making plans, small talk and celebrating. The English you use with friends.",
         "lessons": [
             {
                 "title": "Inviting a Friend Out",
@@ -1163,7 +1158,6 @@
         "name": "Campus",
         "icon": "book",
         "tint": "green",
-        "description": "Classrooms, study groups and office hours. Everything you say on campus.",
         "lessons": [
             {
                 "title": "Asking a Question in Class",

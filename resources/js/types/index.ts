@@ -26,7 +26,6 @@ export interface Subtopic {
 }
 
 export interface Topic extends TopicTag {
-    description: string | null;
     position: number;
     lessons_count: number;
     subtopics: Subtopic[];

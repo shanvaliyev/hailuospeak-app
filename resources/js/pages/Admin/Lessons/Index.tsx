@@ -52,7 +52,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from '
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import type { Lesson, Subtopic, Tint, Topic } from '@/types';
@@ -74,9 +73,9 @@ function liveDraftLabel({ total, published }: Counts): string {
     return `${published} live${drafts > 0 ? ` · ${drafts} draft${drafts === 1 ? '' : 's'}` : ''}`;
 }
 
-/** What learners see beside a topic's name: its description, icon and colour. Its name is edited in place. */
+/** What learners see beside a topic's name: its icon and colour. Its name is edited in place. */
 function TopicLook({ topic, onSaved }: { topic: Topic; onSaved: () => void }) {
-    const form = useForm({ description: topic.description ?? '', icon: topic.icon, tint: topic.tint });
+    const form = useForm({ icon: topic.icon, tint: topic.tint });
     const chosen = 'data-[state=on]:border-foreground data-[state=on]:ring-1 data-[state=on]:ring-foreground';
 
     function submit(event: FormEvent) {
@@ -87,14 +86,6 @@ function TopicLook({ topic, onSaved }: { topic: Topic; onSaved: () => void }) {
 
     return (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-            <Field label="Description" error={form.errors.description}>
-                <Textarea
-                    value={form.data.description}
-                    aria-invalid={form.errors.description !== undefined}
-                    onChange={(event) => form.setData('description', event.target.value)}
-                    className="bg-background"
-                />
-            </Field>
             <Field label="Icon" error={form.errors.icon}>
                 <ToggleGroup
                     type="single"
@@ -344,7 +335,7 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
 
         router.put(
             `/admin/topics/${selected.id}`,
-            { name: renameValue.trim(), description: selected.description, icon: selected.icon, tint: selected.tint },
+            { name: renameValue.trim(), icon: selected.icon, tint: selected.tint },
             { preserveScroll: true, onError: toastErrors, onSuccess: () => setRenaming(false) },
         );
     }
@@ -730,8 +721,8 @@ export default function Index({ lessons: unordered }: { lessons: LessonRow[] }) 
                                     variant="ghost"
                                     size="icon-sm"
                                     onClick={() => setEditingLook(true)}
-                                    title="Icon, colour and description"
-                                    aria-label={`Icon, colour and description of ${selected.name}`}
+                                    title="Icon and colour"
+                                    aria-label={`Icon and colour of ${selected.name}`}
                                     className="shrink-0 rounded-full text-muted-foreground"
                                 >
                                     <Palette className="size-3.5" />

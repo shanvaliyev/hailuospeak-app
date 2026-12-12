@@ -13,7 +13,6 @@ struct TopicSeed {
     name: String,
     icon: String,
     tint: String,
-    description: String,
     lessons: Vec<LessonSeed>,
 }
 
@@ -56,7 +55,6 @@ async fn catalog() -> laravel::Result<()> {
     for (topic_position, seed) in topics.into_iter().enumerate() {
         let topic = create!(Topic {
             name: seed.name,
-            description: seed.description,
             icon: seed.icon,
             tint: seed.tint,
             position: topic_position as i32 + 1,
