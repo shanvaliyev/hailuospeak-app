@@ -33,8 +33,6 @@ Without the speech model the app still works: takes are saved and can be played 
 
 The seeder creates an admin, `13800138000`. In local development no text is sent: the login page shows the code.
 
-In an Amp orb, `.agents/setup` does all of the above and `amp orb services ensure` starts the app.
-
 ## Configuration
 
 `.env.example` lists every variable. The ones this app adds:
