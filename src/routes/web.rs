@@ -10,9 +10,10 @@ use crate::http::handlers::{
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
-    route.get("/topics/{topic}", topics::show);
+    resource!(topics::{index, show});
     resource!(collections::{index, show});
-    resource!(lessons::{index, show});
+    resource!(lessons::{show});
+    route.redirect("/lessons", "/topics");
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);

@@ -17,11 +17,11 @@ import { levelName } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { User } from '@/types';
 
-type Section = 'home' | 'lessons' | 'progress' | `topic:${string}` | null;
+type Section = 'home' | 'topics' | 'progress' | `topic:${string}` | null;
 
 const TABS: { section: Section; label: string; href: string; icon: LucideIcon }[] = [
     { section: 'home', label: 'Home', href: '/', icon: House },
-    { section: 'lessons', label: 'Lessons', href: '/lessons', icon: Columns2 },
+    { section: 'topics', label: 'Topics', href: '/topics', icon: Columns2 },
     { section: 'progress', label: 'Progress', href: '/progress', icon: ChartNoAxesColumn },
 ];
 
@@ -34,8 +34,8 @@ function currentSection(url: string): Section {
     if (path === '/') {
         return 'home';
     }
-    if (path.startsWith('/lessons') || path.startsWith('/collections')) {
-        return 'lessons';
+    if (path.startsWith('/topics') || path.startsWith('/lessons') || path.startsWith('/collections')) {
+        return 'topics';
     }
 
     return path.startsWith('/progress') ? 'progress' : null;
@@ -212,7 +212,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-1 rounded-full border border-line bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur lg:hidden"
             >
                 {TABS.map((tab) => {
-                    const active = section === tab.section;
+                    // The sidebar's topic list is desktop-only, so here a topic's page belongs to the Topics tab.
+                    const active =
+                        section === tab.section || (tab.section === 'topics' && section?.startsWith('topic:'));
 
                     return (
                         <Link

@@ -269,8 +269,8 @@ export default function Home({ quick_start, trending, collections, resume, activ
                         <SectionHeading
                             title="Quick start"
                             action={
-                                <Link href="/lessons?sort=newest" className={MORE}>
-                                    See all new
+                                <Link href="/topics" className={MORE}>
+                                    All topics
                                 </Link>
                             }
                         />

@@ -304,7 +304,7 @@ export default function ProgressShow({
                     <div className="flex flex-col items-center gap-4 rounded-[18px] border border-dashed border-[#c8c8c8] px-6 py-12 text-center">
                         <p className="text-md text-muted-foreground">Nothing here yet. Your first echo starts it.</p>
                         <Button asChild variant="outline-ink" size="lg">
-                            <Link href="/lessons">Pick a lesson</Link>
+                            <Link href="/topics">Pick a lesson</Link>
                         </Button>
                     </div>
                 ) : (

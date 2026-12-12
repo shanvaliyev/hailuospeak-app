@@ -727,7 +727,7 @@ export default function LessonShow(props: Props) {
                 <h1 className="font-display text-[28px] font-black tracking-tight text-ink">{props.lesson.title}</h1>
                 <p className="text-md text-muted-foreground">This lesson has no sentences yet.</p>
                 <Button asChild variant="outline-ink" size="xl">
-                    <Link href="/lessons">Back to lessons</Link>
+                    <Link href="/topics">Back to topics</Link>
                 </Button>
             </div>
         );

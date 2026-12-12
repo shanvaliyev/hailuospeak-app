@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { DIFFICULTIES } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { Difficulty } from '@/types';
 
 const GROUP = 'rounded-[10px] bg-surface p-1';
 const ITEM =
@@ -41,50 +39,48 @@ export function Segmented<T extends string>({
     );
 }
 
-/** Picks any number of CEFR levels; none picked means all of them. */
-export function LevelFilter({
+const CHIP =
+    'flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:bg-line aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white';
+
+/** A labelled row of chips that picks any number of options; none picked means all of them. */
+export function FilterChips<T extends string | number>({
+    label,
+    options,
     value,
     onChange,
-    available = DIFFICULTIES,
-    className,
 }: {
-    value: Difficulty[];
-    onChange: (levels: Difficulty[]) => void;
-    available?: Difficulty[];
-    className?: string;
+    label: string;
+    options: { value: T; label: ReactNode; count?: number }[];
+    value: T[];
+    onChange: (value: T[]) => void;
 }) {
+    function toggle(option: T) {
+        onChange(value.includes(option) ? value.filter((other) => other !== option) : [...value, option]);
+    }
+
     return (
-        <div className={cn('flex items-center gap-3', className)}>
-            <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Level</span>
-            <div className={cn('flex items-center gap-0.5', GROUP)}>
-                <button
-                    type="button"
-                    aria-pressed={value.length === 0}
-                    onClick={() => onChange([])}
-                    className={cn(
-                        'h-8 rounded-[7px] px-3 text-sm font-semibold text-muted-foreground hover:text-ink',
-                        value.length === 0 && 'bg-white text-ink shadow-sm',
-                    )}
-                >
+        <div role="group" aria-label={label} className="flex items-center gap-2">
+            <span className="w-20 shrink-0 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                {label}
+            </span>
+            <div className="-mr-5 flex min-w-0 gap-1.5 overflow-x-auto pr-5 [scrollbar-width:none] md:mr-0 md:flex-wrap md:pr-0">
+                <button type="button" aria-pressed={value.length === 0} onClick={() => onChange([])} className={CHIP}>
                     All
                 </button>
-                <ToggleGroup
-                    type="multiple"
-                    value={value}
-                    onValueChange={(levels) => onChange(levels as Difficulty[])}
-                    spacing={0.5}
-                    aria-label="Levels"
-                >
-                    {available.map((level) => (
-                        <ToggleGroupItem
-                            key={level}
-                            value={level}
-                            className="h-8 rounded-[7px] px-2.5 text-sm font-semibold text-muted-foreground uppercase hover:bg-transparent hover:text-ink data-[state=on]:bg-primary data-[state=on]:text-white"
-                        >
-                            {level}
-                        </ToggleGroupItem>
-                    ))}
-                </ToggleGroup>
+                {options.map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={value.includes(option.value)}
+                        onClick={() => toggle(option.value)}
+                        className={CHIP}
+                    >
+                        {option.label}
+                        {option.count !== undefined && (
+                            <span className="text-xs font-normal opacity-60">{option.count}</span>
+                        )}
+                    </button>
+                ))}
             </div>
         </div>
     );

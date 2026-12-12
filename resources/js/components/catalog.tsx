@@ -8,6 +8,7 @@ import {
     Coffee,
     Heart,
     House,
+    Layers,
     Lock,
     type LucideIcon,
     MessageSquare,
@@ -110,12 +111,6 @@ export function ProgressBar({
     );
 }
 
-export function lessonMeta(lesson: LessonCard): string {
-    const sentences = plural(lesson.sentence_count, 'sentence');
-
-    return lesson.duration_minutes ? `${sentences} · ${lesson.duration_minutes} min` : sentences;
-}
-
 /** What the right edge of a lesson says: locked, a score, how far along, or an arrow to start. */
 function LessonState({ lesson }: { lesson: LessonCard }) {
     const { progress } = lesson;
@@ -149,50 +144,48 @@ function LessonState({ lesson }: { lesson: LessonCard }) {
     );
 }
 
-export function LessonGridCard({ lesson }: { lesson: LessonCard }) {
+function LessonTags({ tags }: { tags: string[] }) {
     return (
-        <Link
-            href={`/lessons/${lesson.id}`}
-            className={cn(
-                'group flex flex-col gap-4 rounded-[18px] border border-line p-[22px] transition-colors hover:border-ink',
-                lesson.is_locked && 'border-dashed border-[#c8c8c8]',
-            )}
-        >
-            <span className="flex items-start justify-between">
-                {lesson.is_locked ? (
-                    <span className="flex size-11 items-center justify-center rounded-[12px] bg-surface text-muted-foreground">
-                        <Lock className="size-5" />
-                    </span>
-                ) : (
-                    <IconTile icon={lesson.topic.icon} tint={lesson.topic.tint} />
-                )}
-                <LevelBadge className={cn(lesson.is_locked && 'text-muted-foreground')}>{lesson.difficulty}</LevelBadge>
-            </span>
-            <span className="flex grow flex-col gap-1.5">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    {lesson.topic.name}
-                </span>
+        <>
+            {tags.slice(0, 2).map((tag) => (
                 <span
-                    className={cn(
-                        'font-display text-[20px] leading-[25px] font-bold',
-                        lesson.is_locked ? 'text-[#9a9a9a]' : 'text-ink',
-                    )}
+                    key={tag}
+                    className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground"
                 >
-                    {lesson.title}
+                    {tag}
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">
-                    {lesson.is_locked ? 'A membership unlocks this and every other lesson.' : quoted(lesson.preview)}
-                </span>
-            </span>
-            <span className="flex min-h-8 items-center justify-between gap-3">
-                <span className="text-sm text-muted-foreground">{lessonMeta(lesson)}</span>
-                <LessonState lesson={lesson} />
-            </span>
-        </Link>
+            ))}
+            {tags.length > 2 && <span className="text-xs text-muted-foreground">+{tags.length - 2}</span>}
+        </>
     );
 }
 
-export function LessonRow({ lesson }: { lesson: LessonCard }) {
+/** Names the first collection a lesson is in, and counts the rest. */
+function CollectionTag({ collections, className }: { collections: LessonCard['collections']; className?: string }) {
+    const [first, ...more] = collections;
+    if (!first) {
+        return null;
+    }
+
+    return (
+        <span
+            className={cn(
+                'flex shrink-0 items-center gap-1 rounded-full border border-line px-2 py-px text-xs font-semibold whitespace-nowrap text-muted-foreground',
+                className,
+            )}
+        >
+            <Layers className="size-3" />
+            {first.name}
+            {more.length > 0 && ` +${more.length}`}
+        </span>
+    );
+}
+
+/** One lesson in a list. A collection's own page leaves the collection off its rows. */
+export function LessonRow({ lesson, showCollections = true }: { lesson: LessonCard; showCollections?: boolean }) {
+    const collections = showCollections ? lesson.collections : [];
+    const minutes = lesson.duration_minutes ? `${lesson.duration_minutes} min` : null;
+
     return (
         <Link
             href={`/lessons/${lesson.id}`}
@@ -205,24 +198,35 @@ export function LessonRow({ lesson }: { lesson: LessonCard }) {
             ) : (
                 <IconTile icon={lesson.topic.icon} tint={lesson.topic.tint} />
             )}
-            <span className="flex min-w-0 grow flex-col gap-0.5">
-                <span
-                    className={cn(
-                        'truncate font-display text-md font-bold',
-                        lesson.is_locked ? 'text-[#9a9a9a]' : 'text-ink',
-                    )}
-                >
-                    {lesson.title}
-                </span>
-                <span className="truncate text-sm text-muted-foreground">
-                    <span className="sm:hidden">
-                        {lesson.topic.name} · {plural(lesson.sentence_count, 'sentence')}
+            <span className="flex min-w-0 grow flex-col gap-1">
+                <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                        className={cn(
+                            'font-display text-md font-bold lg:truncate',
+                            lesson.is_locked ? 'text-[#9a9a9a]' : 'text-ink',
+                        )}
+                    >
+                        {lesson.title}
                     </span>
-                    <span className="hidden sm:inline">{quoted(lesson.preview)}</span>
+                    <CollectionTag collections={collections} className="hidden lg:flex" />
+                </span>
+                <span className="hidden truncate text-sm text-muted-foreground lg:block">
+                    {lesson.is_locked ? 'A membership unlocks this and every other lesson.' : quoted(lesson.preview)}
+                </span>
+                <span className="flex flex-wrap items-center gap-1.5 lg:hidden">
+                    <span className="pr-0.5 text-sm text-muted-foreground">
+                        <span className="uppercase">{lesson.difficulty}</span>
+                        {minutes && ` · ${minutes}`}
+                    </span>
+                    <LessonTags tags={lesson.tags} />
+                    <CollectionTag collections={collections} />
                 </span>
             </span>
-            <LevelBadge>{lesson.difficulty}</LevelBadge>
-            <span className="hidden w-44 shrink-0 text-sm text-muted-foreground md:block">{lessonMeta(lesson)}</span>
+            <LevelBadge className="hidden lg:block">{lesson.difficulty}</LevelBadge>
+            <span className="hidden w-56 shrink-0 items-center gap-1.5 lg:flex">
+                <LessonTags tags={lesson.tags} />
+                {minutes && <span className="shrink-0 pl-1 text-sm text-muted-foreground">{minutes}</span>}
+            </span>
             <span className="flex shrink-0 justify-end sm:w-[88px]">
                 <LessonState lesson={lesson} />
             </span>

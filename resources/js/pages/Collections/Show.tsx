@@ -1,8 +1,7 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 
-import { CatalogHero, LessonList } from '@/components/lesson-list';
-import { levelRange, plural } from '@/lib/format';
+import { CatalogHeader, LessonList } from '@/components/lesson-list';
 import type { CollectionTile, LessonCard } from '@/types';
 
 interface Props {
@@ -11,10 +10,8 @@ interface Props {
 }
 
 export default function CollectionShow({ collection, lessons }: Props) {
-    const { user } = usePage().props.auth;
-
     return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6">
             <Link
                 href="/collections"
                 className="flex items-center gap-2 text-[14px] font-semibold text-muted-foreground hover:text-ink"
@@ -23,30 +20,13 @@ export default function CollectionShow({ collection, lessons }: Props) {
                 Collections
             </Link>
 
-            <CatalogHero
-                stacked
-                tint={collection.tint}
-                icon={collection.icon}
-                eyebrow={`Collection · ${plural(collection.lessons_count, 'lesson')}`}
-                title={collection.name}
-                description={collection.description && `${collection.description} Pick any lesson, in any order.`}
-                chips={[
-                    levelRange(collection.levels),
-                    collection.minutes ? `About ${collection.minutes} min` : null,
-                    plural(collection.sentences_count, 'sentence'),
-                ]}
-                stats={
-                    user && collection.lessons_count
-                        ? {
-                              done: collection.done_count,
-                              total: collection.lessons_count,
-                              averageScore: collection.average_score,
-                          }
-                        : null
-                }
+            <CatalogHeader icon={collection.icon} tint={collection.tint} title={collection.name} lessons={lessons} />
+            <LessonList
+                key={collection.id}
+                lessons={lessons}
+                showCollections={false}
+                empty="This collection has no lessons yet."
             />
-
-            <LessonList lessons={lessons} empty="This collection has no lessons yet." />
         </div>
     );
 }

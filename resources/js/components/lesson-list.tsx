@@ -1,151 +1,183 @@
 import { usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 
-import { IconTile, LessonRow, ProgressBar } from '@/components/catalog';
-import { LevelFilter, Segmented } from '@/components/segmented';
-import { DIFFICULTIES } from '@/lib/format';
-import { cn } from '@/lib/utils';
-import type { Difficulty, LessonCard, Tint } from '@/types';
+import { IconTile, LessonRow } from '@/components/catalog';
+import { FilterChips, Segmented } from '@/components/segmented';
+import { DIFFICULTIES, plural } from '@/lib/format';
+import type { Difficulty, LessonCard, Subtopic, Tint } from '@/types';
 
-/** How much of a set of lessons the learner has finished, and how well. */
-export function lessonStats(lessons: LessonCard[]) {
+function isDone(lesson: LessonCard): boolean {
+    return lesson.progress.status === 'done';
+}
+
+/** `14 lessons · 6 done · average score 89`, leaving out what the learner has not earned yet. */
+function summary(lessons: LessonCard[]): string {
     const scores = lessons.flatMap((lesson) =>
         lesson.progress.status === 'done' && lesson.progress.score !== null ? [lesson.progress.score] : [],
     );
+    const done = lessons.filter(isDone).length;
+    const average = scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
 
-    return {
-        done: lessons.filter((lesson) => lesson.progress.status === 'done').length,
-        total: lessons.length,
-        averageScore: scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null,
-    };
+    return [
+        plural(lessons.length, 'lesson'),
+        done > 0 ? `${done} done` : null,
+        average !== null ? `average score ${average}` : null,
+    ]
+        .filter((part) => part !== null)
+        .join(' · ');
 }
 
-/** The tinted banner that opens a topic or collection page. */
-export function CatalogHero({
-    tint,
+/** The title of a topic or collection page. It stays small so the lessons start right under it. */
+export function CatalogHeader({
     icon,
-    eyebrow,
+    tint,
     title,
-    description,
-    chips,
-    stats,
-    stacked = false,
+    lessons,
+    action,
 }: {
-    tint: Tint;
     icon: string;
-    eyebrow: string;
+    tint: Tint;
     title: string;
-    description: string | null;
-    chips: (string | null)[];
-    stats: { done: number; total: number; averageScore: number | null } | null;
-    stacked?: boolean;
+    lessons: LessonCard[];
+    action?: ReactNode;
 }) {
     return (
-        <header className={cn(`tint-${tint} relative`, stacked && 'pt-4')}>
-            {stacked && (
-                <>
-                    <span className="absolute inset-x-14 top-0 h-10 rounded-[20px] bg-(--tint-deep)" />
-                    <span className="absolute inset-x-7 top-2 h-10 rounded-[22px] bg-(--tint-mid)" />
-                </>
-            )}
-            <div className="relative flex flex-col gap-8 rounded-[24px] bg-(--tint) p-6 sm:p-10 md:flex-row md:items-end md:justify-between">
-                <div className="flex flex-col gap-4">
-                    <IconTile icon={icon} tint={tint} plain className="size-[58px] -rotate-3 rounded-[16px]" />
-                    <div className="flex flex-col gap-2 pt-2">
-                        <span className="text-sm font-bold tracking-wide text-(--tint-text) uppercase">{eyebrow}</span>
-                        <h1 className="font-display text-[34px] leading-10 font-black tracking-tight text-ink sm:text-[44px] sm:leading-[48px]">
-                            {title}
-                        </h1>
-                    </div>
-                    {description && (
-                        <p className="max-w-[600px] text-md text-(--tint-text) sm:leading-[26px]">{description}</p>
-                    )}
-                    <div className="flex flex-wrap gap-2">
-                        {chips
-                            .filter((chip) => chip !== null)
-                            .map((chip) => (
-                                <span
-                                    key={chip}
-                                    className="rounded-full bg-white px-3 py-1.5 text-sm leading-4 font-bold text-ink"
-                                >
-                                    {chip}
-                                </span>
-                            ))}
-                    </div>
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+                <IconTile icon={icon} tint={tint} className="size-14 rounded-[16px]" />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                    <h1 className="font-display text-[30px] leading-9 font-black tracking-tight text-ink sm:text-[40px] sm:leading-[44px]">
+                        {title}
+                    </h1>
+                    <span className="text-sm text-muted-foreground">{summary(lessons)}</span>
                 </div>
-                {stats && (
-                    <div className="flex w-full shrink-0 flex-col gap-3 md:w-60">
-                        <div className="flex items-baseline gap-2">
-                            <span className="font-display text-[48px] leading-[48px] font-black tracking-[-0.03em] text-ink">
-                                {stats.done}
-                            </span>
-                            <span className="text-md font-bold text-ink">of {stats.total} done</span>
-                        </div>
-                        <ProgressBar
-                            value={stats.done}
-                            max={stats.total}
-                            className="h-2 bg-(--tint-ink)/16"
-                            barClassName="bg-(--tint-ink)"
-                        />
-                        <span className="text-sm text-(--tint-text)">
-                            {stats.averageScore === null
-                                ? 'Finish a lesson to see your score'
-                                : `Average score ${stats.averageScore} so far`}
-                        </span>
-                    </div>
-                )}
             </div>
+            {action}
         </header>
     );
 }
 
 type Show = 'all' | 'todo' | 'done';
 
-/** A filterable list of lesson rows. Filtering happens in the browser: the lists are short. */
-export function LessonList({ lessons, empty }: { lessons: LessonCard[]; empty: ReactNode }) {
+/**
+ * Lesson rows under their filters. Given the subtopics the lessons sit in, it filters by them and groups the rows
+ * under their names. Filtering happens in the browser: the lists are short.
+ */
+export function LessonList({
+    lessons,
+    subtopics = [],
+    showCollections = true,
+    empty,
+}: {
+    lessons: LessonCard[];
+    subtopics?: Subtopic[];
+    showCollections?: boolean;
+    empty: ReactNode;
+}) {
     const { user } = usePage().props.auth;
-    const [show, setShow] = useState<Show>('all');
+    const [subtopicIds, setSubtopicIds] = useState<number[]>([]);
     const [levels, setLevels] = useState<Difficulty[]>([]);
-
-    const done = lessons.filter((lesson) => lesson.progress.status === 'done');
-    const available = DIFFICULTIES.filter((level) => lessons.some((lesson) => lesson.difficulty === level));
-    const visible = lessons.filter(
-        (lesson) =>
-            (show === 'all' || (show === 'done') === (lesson.progress.status === 'done')) &&
-            (levels.length === 0 || levels.includes(lesson.difficulty)),
-    );
+    const [tags, setTags] = useState<string[]>([]);
+    const [show, setShow] = useState<Show>('all');
 
     if (lessons.length === 0) {
         return <p className="py-10 text-center text-muted-foreground">{empty}</p>;
     }
 
+    const lessonsIn = (subtopic: Subtopic, among: LessonCard[]) =>
+        among.filter((lesson) => lesson.subtopic_id === subtopic.id);
+    const usedSubtopics = subtopics.filter((subtopic) => lessonsIn(subtopic, lessons).length > 0);
+    const usedLevels = DIFFICULTIES.filter((level) => lessons.some((lesson) => lesson.difficulty === level));
+    const usedTags = [...new Set(lessons.flatMap((lesson) => lesson.tags))].sort((a, b) => a.localeCompare(b));
+
+    const filtered = lessons.filter(
+        (lesson) =>
+            (subtopicIds.length === 0 || subtopicIds.includes(lesson.subtopic_id)) &&
+            (levels.length === 0 || levels.includes(lesson.difficulty)) &&
+            (tags.length === 0 || lesson.tags.some((tag) => tags.includes(tag))),
+    );
+    const doneCount = filtered.filter(isDone).length;
+    const visible = filtered.filter((lesson) => show === 'all' || (show === 'done') === isDone(lesson));
+
+    const rows = (among: LessonCard[]) =>
+        among.map((lesson) => <LessonRow key={lesson.id} lesson={lesson} showCollections={showCollections} />);
+
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                {user ? (
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
+                <div className="flex min-w-0 flex-col gap-2">
+                    {usedSubtopics.length > 1 && (
+                        <FilterChips
+                            label="Subtopic"
+                            value={subtopicIds}
+                            onChange={setSubtopicIds}
+                            options={usedSubtopics.map((subtopic) => ({
+                                value: subtopic.id,
+                                label: subtopic.name,
+                                count: lessonsIn(subtopic, lessons).length,
+                            }))}
+                        />
+                    )}
+                    {usedLevels.length > 1 && (
+                        <FilterChips
+                            label="Level"
+                            value={levels}
+                            onChange={setLevels}
+                            options={usedLevels.map((level) => ({ value: level, label: level.toUpperCase() }))}
+                        />
+                    )}
+                    {usedTags.length > 0 && (
+                        <FilterChips
+                            label="Tags"
+                            value={tags}
+                            onChange={setTags}
+                            options={usedTags.map((tag) => ({ value: tag, label: tag }))}
+                        />
+                    )}
+                </div>
+                {user && (
                     <Segmented
                         label="Show"
                         value={show}
                         onChange={setShow}
+                        className="w-full shrink-0 *:flex-1 lg:w-fit lg:*:flex-none"
                         options={[
-                            { value: 'all', label: `All ${lessons.length}` },
-                            { value: 'todo', label: `To do ${lessons.length - done.length}` },
-                            { value: 'done', label: `Done ${done.length}` },
+                            { value: 'all', label: `All ${filtered.length}` },
+                            { value: 'todo', label: `To do ${filtered.length - doneCount}` },
+                            { value: 'done', label: `Done ${doneCount}` },
                         ]}
                     />
-                ) : (
-                    <span />
-                )}
-                {available.length > 1 && <LevelFilter value={levels} onChange={setLevels} available={available} />}
-            </div>
-            <div className="border-t border-line">
-                {visible.map((lesson) => (
-                    <LessonRow key={lesson.id} lesson={lesson} />
-                ))}
-                {visible.length === 0 && (
-                    <p className="py-10 text-center text-muted-foreground">Nothing here with those filters.</p>
                 )}
             </div>
+
+            {visible.length === 0 && (
+                <p className="py-10 text-center text-muted-foreground">Nothing here with those filters.</p>
+            )}
+            {usedSubtopics.length > 1 ? (
+                usedSubtopics
+                    .map((subtopic) => ({ subtopic, lessons: lessonsIn(subtopic, visible) }))
+                    .filter((group) => group.lessons.length > 0)
+                    .map((group) => {
+                        const done = group.lessons.filter(isDone).length;
+
+                        return (
+                            <section key={group.subtopic.id} className="flex flex-col">
+                                <div className="flex items-baseline gap-3 border-b border-line pb-2.5">
+                                    <h2 className="font-display text-[22px] leading-7 font-bold tracking-[-0.01em] text-ink">
+                                        {group.subtopic.name}
+                                    </h2>
+                                    <span className="text-sm text-muted-foreground">
+                                        {plural(group.lessons.length, 'lesson')}
+                                        {done > 0 && ` · ${done} done`}
+                                    </span>
+                                </div>
+                                {rows(group.lessons)}
+                            </section>
+                        );
+                    })
+            ) : (
+                <div>{rows(visible)}</div>
+            )}
         </div>
     );
 }
