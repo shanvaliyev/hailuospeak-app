@@ -1,4 +1,8 @@
-hailuospeak.com, www.hailuospeak.com {
+hailuospeak.com {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8000
+}
+
+www.hailuospeak.com {
+	redir https://hailuospeak.com{uri} 308
 }
