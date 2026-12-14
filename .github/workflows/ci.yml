@@ -139,8 +139,8 @@ jobs:
               timeout-minutes: 20
               shell: bash
               run: |
-                  aliyun ossutil api put-object --bucket "$BUCKET" \
-                      --key "releases/hailuospeak/$GITHUB_SHA.tar.gz" --body file://release.tar.gz
+                  aliyun ossutil cp release.tar.gz "oss://$BUCKET/releases/hailuospeak/$GITHUB_SHA.tar.gz" \
+                      --force --bigfile-threshold 4Mi --part-size 4Mi --parallel 4
                   checksum=$(sha256sum release.tar.gz | cut -d' ' -f1)
                   invocation=$(aliyun ecs InvokeCommand --RegionId cn-shenzhen \
                       --InstanceId.1 "$INSTANCE" --CommandId "$COMMAND" --Username hailuospeak \

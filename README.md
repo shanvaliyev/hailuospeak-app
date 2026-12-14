@@ -94,7 +94,9 @@ On a new server, start from `.env.example` and make the file readable only by `h
 
 Under **Settings → Secrets and variables → Actions → Variables**, set `ALIYUN_OIDC_PROVIDER_ARN`, `ALIYUN_ROLE_ARN`, `OSS_BUCKET`, `ECS_COMMAND_ID`, then `ECS_INSTANCE_ID` last to enable deploys. No GitHub environment or long-lived cloud keys are required.
 
-Trust GitHub's OIDC issuer `https://token.actions.githubusercontent.com`, audience `sts.aliyuncs.com`, and only this repository's `main` branch subject. Use the `sub_claim_prefix` from `gh api repos/{owner}/{repo}/actions/oidc/customization/sub` followed by `:ref:refs/heads/main`. Anyone who can push to `main` can deploy. Grant the deploy role `oss:PutObject` on the release prefix, `ecs:InvokeCommand` on the saved command and new instance with `ecs:CommandRunAs` set to `hailuospeak`, and `ecs:DescribeInvocationResults` to check completion.
+Trust GitHub's OIDC issuer `https://token.actions.githubusercontent.com`, audience `sts.aliyuncs.com`, and only this repository's `main` branch subject. Use the `sub_claim_prefix` from `gh api repos/{owner}/{repo}/actions/oidc/customization/sub` followed by `:ref:refs/heads/main`. Anyone who can push to `main` can deploy.
+
+Grant the deploy role `oss:PutObject` and `oss:AbortMultipartUpload` only on `releases/hailuospeak/*` so `ossutil` can upload releases and discard unfinished parts on failure. Grant `ecs:InvokeCommand` on the saved command and new instance with `ecs:CommandRunAs` set to `hailuospeak`, and `ecs:DescribeInvocationResults` to check completion.
 
 Check `journalctl -u hailuospeak` and test locally on ECS before cutover. Keep [the Caddyfile](deploy/Caddyfile) inactive until the domains are ready to move. Only Caddy needs public ports 80 and 443; the app listens on loopback.
 
