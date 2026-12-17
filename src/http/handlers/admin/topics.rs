@@ -15,10 +15,10 @@ pub struct TopicForm {
     pub name: String,
     #[validate(
         required,
-        one_of("clock", "briefcase", "plane", "coffee", "message", "book", "tv", "heart", "home")
+        one_of(["clock", "briefcase", "plane", "coffee", "message", "book", "tv", "heart", "home"])
     )]
     pub icon: String,
-    #[validate(required, one_of("blue", "green", "pink", "gray"))]
+    #[validate(required, one_of(["blue", "green", "pink", "gray"]))]
     pub tint: String,
 }
 
