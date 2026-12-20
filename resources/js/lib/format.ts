@@ -1,7 +1,6 @@
 import type { Difficulty, Level } from '@/types';
 
-/** Match the server's UTC+08:00 practice day regardless of the browser's time zone. */
-const TIME_ZONE = 'Etc/GMT-8';
+const TIME_ZONE = 'Asia/Singapore';
 
 export const DIFFICULTIES: Difficulty[] = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
