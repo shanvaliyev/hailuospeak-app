@@ -3,6 +3,7 @@ use laravel::model::update;
 use laravel::prelude::*;
 
 use crate::models::{Payment, PaymentStatus, User};
+use crate::support::TIME_ZONE;
 
 /// Marks a payment paid and extends the buyer's access.
 ///
@@ -20,7 +21,7 @@ pub async fn complete(mut payment: Payment, trade_no: &str) -> laravel::Result<(
             .filter(|expires_at| *expires_at > now)
             .unwrap_or(now);
         let expires_at = starts_from
-            .in_tz("Asia/Shanghai")?
+            .in_tz(TIME_ZONE)?
             .plus(i64::from(payment.plan.months()).months())
             .timestamp();
 

@@ -6,9 +6,8 @@ use laravel::time::civil::Date;
 use serde::Serialize;
 
 use crate::models::User;
+use crate::support::TIME_ZONE;
 
-/// Learners are in mainland China, so a practice day runs midnight to midnight in Beijing.
-pub const TIME_ZONE: &str = "Asia/Shanghai";
 pub const DAILY_GOAL: i64 = 20;
 
 #[derive(Clone, Copy, Debug, db::FromRow)]

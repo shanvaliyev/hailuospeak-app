@@ -11,6 +11,7 @@ use serde_json::json;
 
 use crate::config::services;
 use crate::models::Payment;
+use crate::support::TIME_ZONE;
 
 const PAID_STATUSES: [&str; 2] = ["TRADE_SUCCESS", "TRADE_FINISHED"];
 
@@ -79,7 +80,7 @@ impl Alipay {
                 ("sign_type", "RSA2".to_owned()),
                 (
                     "timestamp",
-                    laravel::now().in_tz("Asia/Shanghai")?.format("%Y-%m-%d %H:%M:%S"),
+                    laravel::now().in_tz(TIME_ZONE)?.format("%Y-%m-%d %H:%M:%S"),
                 ),
                 ("version", "1.0".to_owned()),
                 ("return_url", return_url),
