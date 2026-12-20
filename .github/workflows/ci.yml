@@ -102,7 +102,7 @@ jobs:
                   if-no-files-found: error
 
     deploy:
-        name: Deploy to Shenzhen
+        name: Shenzhen
         if: *production
         needs: [rust, frontend]
         runs-on: ubuntu-24.04
@@ -142,12 +142,12 @@ jobs:
                   aliyun ossutil cp release.tar.gz "oss://$BUCKET/releases/hailuospeak/$GITHUB_SHA.tar.gz" \
                       --force --bigfile-threshold 4Mi --part-size 4Mi --parallel 4
                   checksum=$(sha256sum release.tar.gz | cut -d' ' -f1)
-                  invocation=$(aliyun ecs InvokeCommand --RegionId cn-shenzhen \
+                  invocation=$(aliyun ecs InvokeCommand --RegionId "$ALIBABA_CLOUD_REGION_ID" \
                       --InstanceId.1 "$INSTANCE" --CommandId "$COMMAND" --Username hailuospeak \
                       --Parameters "{\"revision\":\"$GITHUB_SHA\",\"checksum\":\"$checksum\"}" | jq -er .InvokeId)
                   echo "Cloud Assistant: $invocation"
                   while true; do
-                      result=$(aliyun ecs DescribeInvocationResults --RegionId cn-shenzhen \
+                      result=$(aliyun ecs DescribeInvocationResults --RegionId "$ALIBABA_CLOUD_REGION_ID" \
                           --InstanceId "$INSTANCE" --CommandId "$COMMAND" --InvokeId "$invocation" | \
                           jq -r '.Invocation.InvocationResults.InvocationResult[0].InvocationStatus // "Pending"')
                       case "$result" in
