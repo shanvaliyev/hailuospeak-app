@@ -195,8 +195,8 @@
                 "highlighted": true,
                 "sentences": [
                     {
-                        "english": "One ticket to Oxford, please. Second class.",
-                        "chinese": "请给我一张去牛津的票，二等座。",
+                        "english": "One ticket for the next train, please. Second class.",
+                        "chinese": "请给我一张下一班火车的票，二等座。",
                         "featured_words": ["ticket", "class"],
                         "speaker": null
                     },

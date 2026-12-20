@@ -8,7 +8,7 @@ use crate::services::aliyun_sms::Aliyun;
 
 const LIFETIME_MINUTES: i64 = 10;
 
-/// Texts a fresh six-digit sign-in code to a mainland China mobile number.
+/// Texts a fresh six-digit sign-in code.
 ///
 /// Only a keyed digest of the code is kept, so a leaked cache can't be used to sign in. The code
 /// is returned for local development, where no phone receives it.

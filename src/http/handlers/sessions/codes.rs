@@ -11,7 +11,7 @@ use crate::services::sign_in_codes;
 pub struct CodeRequest {
     #[validate(
         required,
-        regex(r"\A1[3-9][0-9]{9}\z").message("Enter an 11-digit mainland China mobile number."),
+        regex(r"\A1[3-9][0-9]{9}\z").message("Enter a valid 11-digit mobile number."),
         label = "mobile number"
     )]
     pub phone_number: String,
