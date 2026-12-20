@@ -1,13 +1,11 @@
 use laravel::config::Section;
 
-/// The speech model that hears a learner's recording comes from Hugging Face, fetched by `speech:install`.
 #[derive(Debug, Clone, Section)]
 pub struct Speech {
     #[env("HF_ENDPOINT", default = "https://huggingface.co")]
     pub hugging_face: String,
 }
 
-/// Without Aliyun SMS credentials, sign-in codes go through `laravel::sms`.
 #[derive(Debug, Clone, Section)]
 pub struct AliyunSms {
     #[env("ALIYUN_ACCESS_KEY_ID")]

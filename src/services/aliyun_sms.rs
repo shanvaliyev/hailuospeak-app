@@ -25,7 +25,6 @@ struct Reply {
 }
 
 impl<'a> Aliyun<'a> {
-    /// The client, when every Aliyun credential is set.
     pub fn from_config(config: &'a AliyunSms) -> Option<Self> {
         Some(Self {
             access_key_id: config.access_key_id.as_deref()?,
@@ -76,7 +75,6 @@ impl<'a> Aliyun<'a> {
         Ok(())
     }
 
-    /// Signs the request the way Aliyun's V3 signature expects: headers sorted and listed by name.
     fn authorization(&self, query: &str, headers: &[(&str, &str)], body_hash: &str) -> String {
         let signed_headers = headers.iter().map(|(name, _)| *name).collect::<Vec<_>>().join(";");
         let canonical_headers: String = headers
