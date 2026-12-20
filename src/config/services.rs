@@ -3,12 +3,11 @@ use laravel::config::Section;
 /// The speech model that hears a learner's recording comes from Hugging Face, fetched by `speech:install`.
 #[derive(Debug, Clone, Section)]
 pub struct Speech {
-    /// Mainland China can't reach huggingface.co. A mirror like https://hf-mirror.com serves the same paths.
     #[env("HF_ENDPOINT", default = "https://huggingface.co")]
     pub hugging_face: String,
 }
 
-/// Aliyun SMS delivers sign-in codes in mainland China. Without it, codes go through `laravel::sms`.
+/// Without Aliyun SMS credentials, sign-in codes go through `laravel::sms`.
 #[derive(Debug, Clone, Section)]
 pub struct AliyunSms {
     #[env("ALIYUN_ACCESS_KEY_ID")]

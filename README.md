@@ -1,6 +1,6 @@
 # HailuoSpeak
 
-A shadowing app for Chinese speakers learning English. A learner hears a native sentence, echoes it back, and sees which words landed and which to tune.
+An English shadowing app with Chinese translations. A learner hears a native sentence, echoes it back, and sees which words landed and which to tune.
 
 ## What's in it
 
@@ -39,7 +39,7 @@ The seeder creates an admin, `13800138000`. In local development no text is sent
 
 | Variable | Purpose |
 | --- | --- |
-| `HF_ENDPOINT` | Where `speech:install` reaches Hugging Face. Mainland China needs a mirror such as `https://hf-mirror.com`. |
+| `HF_ENDPOINT` | If `speech:install` can't reach Hugging Face, set a mirror such as `https://hf-mirror.com`. |
 | `ALIYUN_ACCESS_KEY_ID`, `ALIYUN_ACCESS_KEY_SECRET`, `ALIYUN_SMS_SIGN_NAME`, `ALIYUN_SMS_TEMPLATE_CODE` | Send sign-in codes through Aliyun SMS. Without them codes go to the framework's SMS sender (`SMS_SENDER`, the log by default). |
 | `ALIPAY_APP_ID`, `ALIPAY_SELLER_ID`, `ALIPAY_APP_PRIVATE_KEY`, `ALIPAY_PUBLIC_KEY`, `ALIPAY_GATEWAY` | Alipay page payments. Without them plans are listed but can't be bought. |
 
@@ -49,27 +49,29 @@ To make someone an admin, set their `role` to `admin` in the `users` table.
 
 Lesson audio and learner recordings use Laravel's default disk (`local` unless configured). For a private Aliyun OSS bucket, set `FILESYSTEM_DISK=s3` in the deployment environment and configure the `AWS_*` variables shown in `.env.example`. Use Aliyun RAM credentials with permission to list, read, write and delete audio. Playback stays behind the app's authenticated routes.
 
-The example uses the [S3-compatible endpoint](https://www.alibabacloud.com/help/en/oss/developer-reference/use-aws-sdks-to-access-oss) for ECS in Shenzhen. Outside that network, use `https://s3.oss-cn-shenzhen.aliyuncs.com`. Before switching disks, copy any existing `lessons/` and `recordings/` directories from `storage/app/private/` to the bucket root, keeping their paths intact.
+Set `AWS_DEFAULT_REGION` to the bucket's region ID. For `AWS_ENDPOINT`, use the [S3-compatible endpoint](https://www.alibabacloud.com/help/en/oss/developer-reference/use-aws-sdks-to-access-oss): `https://s3.oss-<region>-internal.aliyuncs.com` on the private network or `https://s3.oss-<region>.aliyuncs.com` elsewhere. Replace `<region>` with the same ID.
+
+Before switching disks, copy any existing `lessons/` and `recordings/` directories from `storage/app/private/` to the bucket root, keeping their paths intact.
 
 ## Production on Aliyun
 
 Push to `main` to deploy after both CI jobs pass. GitHub sends the binary, `public/` and `resources/views/` to private OSS. Cloud Assistant runs [activate.sh](deploy/activate.sh) on ECS. It verifies the archive and speech model, migrates the database, switches `current` and restarts the service. If `/up` fails, it restores the previous binary and assets. **Migrations aren't rolled back**, so keep them compatible with the previous release.
 
-### One-time setup in Shenzhen
+### One-time setup
 
 1. Put a new Ubuntu 24.04 x86-64 ECS and a new PostgreSQL RDS instance in the same VPC. Allow the ECS private IP to reach RDS. Create `hailuospeak` and a login that owns only that database. Don't seed production.
 2. Reuse the private audio bucket. Attach `hailuospeak-ecs` to the instance. Give it `oss:GetObject` on `releases/hailuospeak/*` and permission to list, read, write and delete only under `lessons/` and `recordings/`. Leave legacy audio untouched.
 3. Install `ossutil` 2.2.1 or newer, `jq`, Caddy and the Cloud Assistant agent on ECS. Create a `hailuospeak` system user with a home directory. Give it ownership of `/opt/hailuospeak` with `releases/` and `shared/storage/` inside. Install [the unit](deploy/hailuospeak.service) under `/etc/systemd/system/`, run `systemctl daemon-reload` and `systemctl enable hailuospeak`. In `visudo`, allow `hailuospeak ALL=(root) NOPASSWD: /usr/bin/systemctl restart hailuospeak.service`.
 4. Install `deploy/activate.sh` as `/usr/local/bin/hailuospeak-deploy` (0755). Save a Cloud Assistant shell command with custom parameters enabled, timeout 900 seconds: `exec /usr/local/bin/hailuospeak-deploy BUCKET_NAME '{{revision}}' '{{checksum}}'`. Replace `BUCKET_NAME` with the private bucket name. The workflow runs this command as `hailuospeak`.
 
-Both downloads and audio use temporary credentials from the instance role. Install [the S3 credential helper](deploy/oss-credentials.sh) as `/usr/local/bin/hailuospeak-oss-credentials` (0755). Set up these files in the `hailuospeak` user's home directory:
+Both downloads and audio use temporary credentials from the instance role. Install [the S3 credential helper](deploy/oss-credentials.sh) as `/usr/local/bin/hailuospeak-oss-credentials` (0755). Set up these files in the `hailuospeak` user's home directory, replacing `<region>` with the deployment job's `ALIBABA_CLOUD_REGION_ID`:
 
 ```ini
 # ~/.ossutilconfig for release downloads with hardened ECS metadata
 [default]
 mode = Ali-EcsRamRole
-region = cn-shenzhen
-endpoint = https://oss-cn-shenzhen-internal.aliyuncs.com
+region = <region>
+endpoint = https://oss-<region>-internal.aliyuncs.com
 ```
 
 ```ini
