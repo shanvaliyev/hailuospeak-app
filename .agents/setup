@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v cargo >/dev/null; then
+    curl --compressed --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --component clippy,rustfmt
+    source "$HOME/.cargo/env"
+fi
+
+if ! command -v cmake >/dev/null || ! dpkg -s postgresql >/dev/null 2>&1; then
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake postgresql
+fi
+
+cargo fetch --locked --target "$(rustc -vV | awk '/^host:/ { print $2 }')"
