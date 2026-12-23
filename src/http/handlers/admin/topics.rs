@@ -1,10 +1,10 @@
 pub mod position;
 pub mod publication;
 
-use laravel::inertia;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use laravel::{db, inertia};
 
 use crate::models::Topic;
 
@@ -25,7 +25,8 @@ pub struct TopicForm {
 pub async fn store(Valid(form): Valid<TopicForm>) -> laravel::Result<Redirect> {
     let position = Topic::query().max(Topic::position).await?.unwrap_or(0) + 1;
 
-    create!(Topic { position, ..form }).await?;
+    // Topic names aren't unique, so don't replay the insert on a lost connection.
+    db::transaction(async |_| create!(Topic { position, ..form }).await).await?;
 
     inertia::flash("toast", "Topic added.")?;
 

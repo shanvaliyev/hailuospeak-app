@@ -1,4 +1,4 @@
-use laravel::db::Json;
+use laravel::db::{self, Json};
 use laravel::http::UploadedFile;
 use laravel::model::{create, update};
 use laravel::storage;
@@ -21,10 +21,14 @@ pub async fn save(
     let attempt = match Attempt::in_progress(user, lesson).first().await? {
         Some(attempt) => attempt,
         None => {
-            create!(Attempt {
-                user,
-                lesson,
-                started_at: laravel::now()
+            // A lost connection must not replay this insert and start a second attempt.
+            db::transaction(async |_| {
+                create!(Attempt {
+                    user,
+                    lesson,
+                    started_at: laravel::now()
+                })
+                .await
             })
             .await?
         }

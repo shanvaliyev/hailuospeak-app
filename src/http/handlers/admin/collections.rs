@@ -1,5 +1,6 @@
 pub mod position;
 
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -65,13 +66,18 @@ pub async fn create() -> laravel::Result<Page> {
 pub async fn store(Valid(form): Valid<CollectionForm>) -> laravel::Result<Redirect> {
     let position = Collection::query().max(Collection::position).await?.unwrap_or(0) + 1;
 
-    let collection = create!(Collection {
-        name: &form.name,
-        description: &form.description,
-        position
+    db::transaction(async |_| {
+        let collection = create!(Collection {
+            name: &form.name,
+            description: &form.description,
+            position
+        })
+        .await?;
+        collection.lessons().sync(existing(form.lesson_ids).await?).await?;
+
+        Ok(())
     })
     .await?;
-    collection.lessons().sync(existing(form.lesson_ids).await?).await?;
 
     inertia::flash("toast", "Collection created.")?;
 
